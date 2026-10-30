@@ -5773,6 +5773,42 @@ body.case-page .site-nav {
   }
 }
 
+/* A compact but still comfortably tappable mobile header. */
+@media (max-width: 767.98px) {
+  .site-nav {
+    min-height: 86px;
+    column-gap: 10px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .site-nav .potrait-img-link span,
+  .site-nav .brand-wordmark {
+    font-size: clamp(1.15rem, 5.4vw, 1.45rem);
+  }
+
+  .site-nav a.nav-cta {
+    min-width: 132px;
+    padding: 11px 18px;
+    font-size: 0.78rem;
+  }
+
+  .site-nav-toggle {
+    width: 38px;
+    height: 38px;
+    padding: 8px;
+  }
+
+  .site-nav-toggle .site-nav-icon {
+    width: 19px;
+    height: 12px;
+  }
+
+  .site-nav-toggle .site-nav-icon::before {
+    top: 3px;
+  }
+}
+
 /* Balanced spacing on the projects overview. */
 .work-header {
   min-height: auto;
