@@ -7526,6 +7526,14 @@ body.case-page .case-editorial-hero h1 span {
   color: rgb(255 255 255 / .6);
 }
 
+/* Project copy is intentionally high-contrast throughout. */
+.project-detail-page .project-detail-kicker,
+.project-detail-page .project-detail-year,
+.project-detail-page .project-detail-description,
+.project-detail-page .project-detail-next:first-child {
+  color: #fff;
+}
+
 .project-detail--sport { --project-surface: #eee7d9; }
 .project-detail--running { --project-surface: #eaefe4; }
 .project-detail--commerce { --project-surface: #eee8df; }
