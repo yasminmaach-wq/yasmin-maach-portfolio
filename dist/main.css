@@ -7476,7 +7476,7 @@ body.case-page .case-editorial-hero h1 span {
   width: 100%;
   margin-top: 1.1rem;
   padding: 1rem 1.25rem;
-  border: 1px solid rgb(255 255 255 / .32);
+  border: 1.5px solid #fff;
   border-radius: 999px;
   color: #fff;
   font-size: .78rem;
@@ -7484,24 +7484,29 @@ body.case-page .case-editorial-hero h1 span {
   letter-spacing: .08em;
   text-decoration: none;
   text-transform: uppercase;
-  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease;
+  transition: background-color .25s ease, border-color .25s ease, color .25s ease, transform .25s ease;
 }
 
-.project-detail-cta:hover {
-  border-color: #fff;
-  background: #fff;
-  color: #11110f;
+.project-detail-cta:hover,
+.project-detail-cta:focus-visible {
+  background: #11110f;
+  color: #fff;
+  outline: 1.5px solid #fff;
+  outline-offset: -1.5px;
+  transform: translateY(-2px);
 }
 
 .project-detail-cta--coming-soon:disabled {
   cursor: default;
-  opacity: .72;
+  opacity: 1;
 }
 
 .project-detail-cta--coming-soon:disabled:hover {
-  border-color: rgb(255 255 255 / .32);
-  background: transparent;
+  border-color: #fff;
+  background: #11110f;
   color: #fff;
+  outline: none;
+  transform: none;
 }
 
 .project-detail-links {
