@@ -31,6 +31,10 @@
     }
 
     portraitFrame.style.removeProperty("--about-portrait-inline-shift");
+    if (!desktopLayout.matches) {
+      return;
+    }
+
     const portraitBounds = portraitFrame.getBoundingClientRect();
     const cueBounds = scrollCue.getBoundingClientRect();
     const shift = cueBounds.left + cueBounds.width / 2 - (portraitBounds.left + portraitBounds.width / 2);

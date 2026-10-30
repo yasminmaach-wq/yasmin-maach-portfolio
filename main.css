@@ -3056,12 +3056,14 @@ p {
 
   .about-hero .introduction-container.portrait-only {
     width: 100%;
-    grid-template-columns: minmax(0, 520px);
+    grid-template-columns: minmax(0, 420px);
     justify-content: center;
+    translate: none;
   }
 
   .about-hero .portrait-freelancer-frau {
     width: 100%;
+    transform: none;
   }
 
   .portrait-freelancer-frau img,
