@@ -5779,6 +5779,14 @@ body.case-page .site-nav {
 
 /* A compact but still comfortably tappable mobile header. */
 @media (max-width: 767.98px) {
+  body.home-page {
+    padding-top: 72px;
+  }
+
+  body.home-page > header.row.g-3 {
+    margin-top: 0;
+  }
+
   .site-nav {
     min-height: 72px;
     column-gap: 8px;
