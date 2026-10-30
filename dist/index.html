@@ -35,6 +35,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet" />
       <script src="language.js?v=20261030-04" defer></script>
+      <script src="lazy-media.js?v=20261030-01" defer></script>
   </head>
   <body class="home-page">
     <nav class="site-nav" aria-label="Hauptnavigation">
@@ -160,46 +161,77 @@
           </span>
         </h2>
         <h3>Projekte</h3>
-        <div class="projects-container row g-4">
-          <div class="project-container col-12 col-md-6">
-            <a href="project5.html">
-              <img src="images/every-peak-app.png" alt="EveryPeak App UI/UX Projekt" loading="lazy" />
-            </a>
-            <div class="project-info">
-              <a href="project5.html"><h3>EveryPeak App</h3></a>
-              <p>UI/UX-Konzeption für die EveryPeak App – von Berg-Erkennung bis Offline-Nutzung.</p>
-            </div>
-          </div>
-          <div class="project-container col-12 col-md-6">
-            <a href="project4.html">
-              <img src="images/every-peak-hero.webp" alt="EveryPeak Webdesign und Branding Projekt" loading="lazy" />
-            </a>
-            <div class="project-info">
-              <a href="project4.html"><h3>EveryPeak Webdesign</h3></a>
-              <p>Webdesign und Branding für EveryPeak – eine klare digitale Präsenz für Bergbegeisterte.</p>
-            </div>
-          </div>
-          <div class="project-container col-12 col-md-6">
-            <a href="project2.html">
-              <img
-                src="images/mock-up-2-running-testival-agenda-intersport-okay.png"
-                alt="Intersport Okay Webdesign und UI/UX Projekt"
-                loading="lazy"
-              />
-            </a>
-            <div class="project-info">
-              <a href="project2.html"><h3>Intersport Okay</h3></a>
-              <p>Webdesign und UI/UX für eine klare, zugängliche Sportplattform.</p>
-            </div>
-          </div>
-          <div class="project-container col-12 col-md-6">
-            <a href="project6.html">
-              <img src="images/avyronpro-preview-white.png" alt="Avyronpro UI/UX Projekt" loading="lazy" />
-            </a>
-            <div class="project-info">
-              <a href="project6.html"><h3>Avyronpro</h3></a>
-              <p>UI/UX für ein digitales Portfolio, das Kreativität und Klarheit verbindet.</p>
-            </div>
+        <div class="work-page home-project-gallery">
+          <div class="projects-list">
+            <article class="project-item row g-5">
+              <div class="project-image col-12 col-lg-6">
+                <a href="project5.html" aria-label="EveryPeak App Projekt ansehen">
+                  <figure class="project-phone-preview" aria-hidden="true">
+                    <span class="project-phone project-phone--left">
+                      <span class="project-phone-island"></span>
+                      <video data-lazy-video autoplay muted loop playsinline preload="none"><source data-src="images/every-peak-demo-one.mp4" type="video/mp4" /></video>
+                    </span>
+                    <img class="project-phone-logo" src="images/every-peak-phone-preview-logo.png" alt="" />
+                    <span class="project-phone project-phone--right">
+                      <span class="project-phone-island"></span>
+                      <video data-lazy-video autoplay muted loop playsinline preload="none"><source data-src="images/every-peak-demo-two.mp4" type="video/mp4" /></video>
+                    </span>
+                  </figure>
+                </a>
+              </div>
+              <div class="project-content col-12 col-lg-6">
+                <span class="project-category">App UI/UX</span>
+                <a href="project5.html"><h2>EveryPeak</h2></a>
+                <span class="project-year">2026</span>
+                <a href="project5.html" class="project-link">Projekt ansehen →</a>
+              </div>
+            </article>
+
+            <article class="project-item row g-5">
+              <div class="project-image col-12 col-lg-6">
+                <a href="project4.html" aria-label="EveryPeak Webdesign und Branding Projekt ansehen">
+                  <video class="project-preview-video" data-lazy-video autoplay muted loop playsinline preload="none" aria-hidden="true">
+                    <source data-src="images/every-peak-laptop-preview.mp4" type="video/mp4" />
+                  </video>
+                </a>
+              </div>
+              <div class="project-content col-12 col-lg-6">
+                <span class="project-category">Webdesign • Branding</span>
+                <a href="project4.html"><h2>EveryPeak</h2></a>
+                <span class="project-year">2026</span>
+                <a href="project4.html" class="project-link">Projekt ansehen →</a>
+              </div>
+            </article>
+
+            <article class="project-item row g-5">
+              <div class="project-image col-12 col-lg-6">
+                <a href="project2.html" aria-label="Intersport Okay Projekt ansehen">
+                  <video data-lazy-video autoplay muted loop playsinline preload="none" aria-hidden="true">
+                    <source data-src="images/intersport-okay-website-imac-animation.mp4" type="video/mp4" />
+                  </video>
+                </a>
+              </div>
+              <div class="project-content col-12 col-lg-6">
+                <span class="project-category">Webdesign • UI/UX</span>
+                <a href="project2.html"><h2>Intersport Okay</h2></a>
+                <span class="project-year">2025 – 2026</span>
+                <a href="project2.html" class="project-link">Projekt ansehen →</a>
+              </div>
+            </article>
+
+            <article class="project-item project-item--avyronpro row g-5">
+              <div class="project-image col-12 col-lg-6">
+                <a href="project6.html" aria-label="Avyronpro Projekt ansehen">
+                  <img src="images/avyronpro-preview-white.png" alt="Avyronpro UI/UX-Projektvorschau" loading="lazy" />
+                </a>
+              </div>
+              <div class="project-content col-12 col-lg-6">
+                <span class="project-category">UI/UX</span>
+                <a href="project6.html"><h2>Avyronpro</h2></a>
+                <span class="project-year">2026</span>
+                <a href="project6.html" class="project-link">Projekt ansehen →</a>
+              </div>
+            </article>
           </div>
         </div>
       </section>
