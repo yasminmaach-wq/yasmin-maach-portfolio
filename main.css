@@ -2272,6 +2272,10 @@ header button {
   }
 }
 
+.home-page .about-me-content {
+  padding-bottom: clamp(88px, 10vw, 140px);
+}
+
 p {
   font-size: 0.8rem;
 }
