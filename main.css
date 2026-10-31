@@ -1057,6 +1057,7 @@ body:has(.site-cursor.is-active) .cursor-trail-dot {
 }
 
 html {
+  --site-nav-height: 112px;
   font-family: sans-serif;
   font-size: 18px;
   overflow-x: hidden;
@@ -1067,7 +1068,7 @@ body {
   max-width: 1200px;
   margin-left: auto;
   margin-right: auto;
-  padding-top: 112px;
+  padding-top: var(--site-nav-height);
   border: 1px solid #fff;
 }
 
@@ -1138,7 +1139,7 @@ header,
   background-color: #f3f1ee;
 
   display: flex;
-  min-height: 112px;
+  min-height: var(--site-nav-height);
   padding: 25px;
 
   align-items: center;
@@ -5781,8 +5782,8 @@ body.case-page .site-nav {
 
 /* A compact but still comfortably tappable mobile header. */
 @media (max-width: 767.98px) {
-  body.home-page {
-    padding-top: 72px;
+  html {
+    --site-nav-height: 72px;
   }
 
   body.home-page > header.row.g-3 {
@@ -5790,7 +5791,7 @@ body.case-page .site-nav {
   }
 
   .site-nav {
-    min-height: 72px;
+    min-height: var(--site-nav-height);
     column-gap: 8px;
     padding-top: 14px;
     padding-bottom: 14px;
