@@ -2211,7 +2211,7 @@ body > header.row.g-3 .hero-signature p {
   white-space: nowrap;
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -0.025em;
+  letter-spacing: 0.015em;
   text-wrap: balance;
 }
 
