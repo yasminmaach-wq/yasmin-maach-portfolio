@@ -1,41 +1,6 @@
 (() => {
   const preferenceKey = "maach-studio-language";
-  const path = window.location.pathname;
-  const isEnglishPage = /\/en(?:\/|$)/.test(path);
-  const fileName = path.split("/").filter(Boolean).pop() || "index.html";
-  const supportedLanguages = new Set(["de", "en"]);
-
-  const normalizeLanguage = (language) => {
-    const normalizedLanguage = String(language || "")
-      .trim()
-      .toLowerCase()
-      .split(/[-_]/)[0];
-
-    return supportedLanguages.has(normalizedLanguage) ? normalizedLanguage : null;
-  };
-
-  let savedLanguage = null;
-  try {
-    savedLanguage = window.localStorage.getItem(preferenceKey);
-  } catch (_) {
-    savedLanguage = null;
-  }
-
-  const browserLanguages = Array.isArray(navigator.languages) && navigator.languages.length
-    ? navigator.languages
-    : [navigator.language];
-  const detectedLanguage = browserLanguages.map(normalizeLanguage).find(Boolean) || "en";
-  const preferredLanguage = normalizeLanguage(savedLanguage) || detectedLanguage;
-
-  if (preferredLanguage === "en" && !isEnglishPage) {
-    window.location.replace(`en/${fileName}${window.location.search}${window.location.hash}`);
-    return;
-  }
-
-  if (preferredLanguage === "de" && isEnglishPage) {
-    window.location.replace(`../${fileName}${window.location.search}${window.location.hash}`);
-    return;
-  }
+  // Keep language URLs stable for visitors and crawlers. Language changes are explicit links.
 
   document.querySelectorAll("[data-language]").forEach((link) => {
     link.addEventListener("click", () => {
@@ -72,7 +37,7 @@
   if (siteNavigation && navActionReference && !siteNavigation.querySelector(".nav-cta")) {
     const navCta = document.createElement("a");
     navCta.className = "nav-cta";
-    navCta.href = "contact.html";
+    navCta.href = document.documentElement.lang.startsWith("en") ? "/en/contact" : "/contact";
     navCta.textContent = "Get in touch";
     navActionReference.before(navCta);
   }
