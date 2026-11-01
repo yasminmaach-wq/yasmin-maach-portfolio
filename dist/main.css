@@ -6963,6 +6963,18 @@ body.case-page .case-editorial-hero {
   transform: none;
 }
 
+/* Match the visible Intersport screen to Avyronpro in the two-column grid. */
+@media (min-width: 641px) {
+  .work-page .project-item--intersport .project-image > a > video,
+  .work-page .project-item--intersport .project-image > a:hover > video {
+    width: 91.5%;
+    margin-inline: auto;
+    object-fit: cover;
+    object-position: center 14%;
+    padding: 0;
+  }
+}
+
 .work-page .project-item:hover .project-phone-preview {
   transform: scale(1.04);
 }
