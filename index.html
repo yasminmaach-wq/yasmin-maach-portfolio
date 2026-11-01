@@ -312,12 +312,13 @@
         if (hero && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
           let targetX = 0;
           let targetY = 0;
+          let pointerY = 0;
           let currentX = 0;
           let currentY = 0;
 
           const updateMotion = () => {
-            currentX += (targetX - currentX) * 0.06;
-            currentY += (targetY - currentY) * 0.06;
+            currentX += (targetX - currentX) * 0.12;
+            currentY += (targetY + pointerY - currentY) * 0.12;
             canvas.style.setProperty('--service-motion-x', `${currentX.toFixed(2)}px`);
             canvas.style.setProperty('--service-motion-y', `${currentY.toFixed(2)}px`);
             requestAnimationFrame(updateMotion);
@@ -330,14 +331,30 @@
           };
 
           if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+            const resetPointerMotion = () => {
+              targetX = 0;
+              pointerY = 0;
+            };
+
             window.addEventListener('pointermove', (event) => {
               const bounds = hero.getBoundingClientRect();
-              const isOverHero = event.clientY >= bounds.top && event.clientY <= bounds.bottom;
-              const pointerOffset = isOverHero
-                ? Math.max(-1, Math.min(1, (event.clientX - (bounds.left + bounds.width / 2)) / (bounds.width / 2)))
-                : 0;
-              targetX = pointerOffset * 36;
+              const isOverHero = event.clientX >= bounds.left && event.clientX <= bounds.right
+                && event.clientY >= bounds.top && event.clientY <= bounds.bottom;
+
+              if (!isOverHero) {
+                resetPointerMotion();
+                return;
+              }
+
+              const offsetX = Math.max(-1, Math.min(1, (event.clientX - (bounds.left + bounds.width / 2)) / (bounds.width / 2)));
+              const offsetY = Math.max(-1, Math.min(1, (event.clientY - (bounds.top + bounds.height / 2)) / (bounds.height / 2)));
+              // Stronger two-axis tracking, bounded to the available hero area.
+              targetX = offsetX * Math.min(112, bounds.width * 0.09);
+              pointerY = offsetY * Math.min(72, bounds.height * 0.11);
             }, { passive: true });
+
+            document.documentElement.addEventListener('pointerleave', resetPointerMotion);
+            window.addEventListener('blur', resetPointerMotion);
           }
 
           window.addEventListener('scroll', updateScrollMotion, { passive: true });
