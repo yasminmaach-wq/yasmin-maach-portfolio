@@ -1131,9 +1131,12 @@ header,
 .site-nav {
   position: fixed;
   top: 0;
-  left: 50%;
+  left: 0;
+  right: 0;
   width: min(100%, 1200px);
-  transform: translateX(-50%);
+  margin-inline: auto;
+  /* A transform would anchor the fixed menu to this narrower header. */
+  transform: none;
   isolation: isolate;
   z-index: 1000;
   background-color: #f3f1ee;
