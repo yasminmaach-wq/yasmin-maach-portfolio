@@ -14,6 +14,8 @@ const attrs = tag => Object.fromEntries([...tag.matchAll(/([\w:-]+)="([^"]*)"/g)
 const pages = new Map();
 const titles = new Set();
 const descriptions = new Set();
+let imageCount = 0;
+let serviceCount = 0;
 
 for (const file of files) {
   const html = await readFile(path.join(root, file), 'utf8');
@@ -37,10 +39,14 @@ for (const file of files) {
   assert.equal(one(tag => tag.property === 'og:title').content, title[0][1], `${file}: sharing title`);
   assert.equal(one(tag => tag.name === 'twitter:description').content, description, `${file}: sharing description`);
   assert.equal(one(tag => tag.property === 'og:locale').content, file.startsWith('en/') ? 'en_US' : 'de_AT', `${file}: locale`);
+  for (const dimension of ['width', 'height']) assert(Number(one(tag => tag.property === `og:image:${dimension}`).content) > 0, `${file}: sharing image ${dimension}`);
+  assert.equal(one(tag => tag.property === 'og:image:type').content, 'image/png', `${file}: sharing image type`);
   assert(!html.includes('https://maach.studio.com'), `${file}: incorrect domain`);
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${file}: one main heading`);
 
   const errorPage = /(?:^|\/)404\.html$/.test(file);
+  const ids = [...html.matchAll(/(?:^|\s)id="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length, `${file}: duplicate element IDs`);
   const robots = one(tag => tag.name === 'robots').content;
   assert.equal(robots.includes('noindex'), errorPage, `${file}: indexing directive`);
   const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(match => JSON.parse(match[1]));
@@ -50,6 +56,34 @@ for (const file of files) {
     assert.equal(schemas[0]['@context'], 'https://schema.org');
     assert(graph.some(item => item.url === canonical && item['@id'] === `${canonical}#webpage`), `${file}: page schema`);
     if (/project\d/.test(file)) assert(graph.some(item => item['@type'] === 'CreativeWork'), `${file}: project schema`);
+    const studio = graph.find(item => item['@type'] === 'Organization');
+    assert.equal(studio.address.addressLocality, 'Innsbruck', `${file}: business location`);
+    assert(Number(studio.logo.width) > 0 && Number(studio.logo.height) > 0, `${file}: logo dimensions`);
+    if (/(?:^|\/)services\.html$/.test(file)) {
+      const services = graph.filter(item => item['@type'] === 'Service');
+      const expected = file.startsWith('en/') ? 6 : 3;
+      assert.equal(services.length, expected, `${file}: all visible services described`);
+      const catalog = graph.find(item => item['@type'] === 'OfferCatalog');
+      assert.equal(catalog.numberOfItems, expected, `${file}: service catalog size`);
+      assert.equal(catalog.itemListElement.length, expected, `${file}: service offers`);
+      for (const service of services) {
+        const fragment = new URL(service.url).hash.slice(1);
+        assert(ids.includes(fragment), `${file}: service anchor ${fragment}`);
+        assert.equal(service.provider['@id'], `${origin}/#studio`, `${file}: service provider`);
+        assert(service.description.length > 20, `${file}: service description`);
+      }
+      serviceCount += services.length;
+    }
+    if (/(?:^|\/)work\.html$/.test(file)) {
+      const list = graph.find(item => item['@type'] === 'ItemList');
+      const targets = [...new Set([...html.matchAll(/<div class="project-content\b[^"]*">([\s\S]*?)<\/div>/g)].flatMap(match => {
+        const href = match[1].match(/<a href="([^"]+)">\s*<h2>/)?.[1];
+        return href ? [new URL(href, canonical).href] : [];
+      }))];
+      assert.deepEqual(list.itemListElement.map(item => item.item.url), targets, `${file}: portfolio data matches visible projects`);
+      assert.equal(list.numberOfItems, targets.length, `${file}: project count`);
+      list.itemListElement.forEach((item, index) => assert.equal(item.position, index + 1, `${file}: project order`));
+    }
   }
 
   for (const tag of tags.filter(tag => tag.property === 'og:image' || tag.name === 'twitter:image')) {
@@ -57,14 +91,21 @@ for (const file of files) {
     assert.equal(image.origin, origin, `${file}: image host`);
     await access(path.join(root, image.pathname));
   }
-  for (const match of html.matchAll(/<img\b[^>]*>/g)) assert(/\balt=/.test(match[0]), `${file}: image alt text`);
+  for (const match of html.matchAll(/<img\b[^>]*>/g)) {
+    const image = attrs(match[0]);
+    assert('alt' in image, `${file}: image alt text`);
+    assert(Number(image.width) > 0 && Number(image.height) > 0, `${file}: intrinsic image dimensions`);
+    assert.equal(image.decoding, 'async', `${file}: image decoding`);
+    assert(['lazy', 'eager'].includes(image.loading), `${file}: image loading strategy`);
+    imageCount++;
+  }
   for (const match of html.matchAll(/<(?:a|img|script|source|video)\b[^>]*(?:href|src|poster)="([^"]+)"/g)) {
     const target = match[1];
     if (/^(?:#|[a-z][a-z\d+.-]*:|\/\/)/i.test(target)) continue;
     const url = new URL(target, canonical);
     await access(path.join(root, decodeURIComponent(fileFor(url.pathname))));
   }
-  pages.set(canonical, { file, tags, errorPage });
+  pages.set(canonical, { file, tags, errorPage, html, ids });
 }
 
 const sitemap = await readFile(path.join(root, 'sitemap.xml'), 'utf8');
@@ -73,10 +114,28 @@ assert.equal(new Set(sitemapUrls).size, sitemapUrls.length, 'Duplicate sitemap U
 assert.equal(sitemapUrls.length, files.length - 2, 'All indexable pages belong in sitemap');
 for (const url of sitemapUrls) assert(pages.has(url) && !pages.get(url).errorPage, `Invalid sitemap URL: ${url}`);
 for (const [url, page] of pages) {
+  for (const match of page.html.matchAll(/<a\b[^>]*href="([^"]+)"/g)) {
+    const target = new URL(match[1], url);
+    if (target.origin !== origin || !target.hash) continue;
+    const targetPage = pages.get(`${origin}${target.pathname}`);
+    assert(targetPage, `${url}: anchor page exists ${target.href}`);
+    assert(targetPage.ids.includes(decodeURIComponent(target.hash.slice(1))), `${url}: anchor target exists ${target.href}`);
+  }
   for (const alternate of page.tags.filter(tag => tag.hreflang && tag.hreflang !== 'x-default')) {
     const counterpart = pages.get(alternate.href);
     assert(counterpart, `${url}: missing language version`);
     assert(counterpart.tags.some(tag => tag.hreflang && tag.href === url), `${url}: language references are not reciprocal`);
+  }
+}
+assert(sitemap.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'), 'Image sitemap namespace');
+let sitemapImageCount = 0;
+for (const match of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+  const url = match[1].match(/<loc>([^<]+)<\/loc>/)[1];
+  const page = pages.get(url);
+  const actual = [...page.html.matchAll(/<img\b[^>]*src="([^"]+)"/g)].map(image => new URL(image[1], url).href);
+  for (const image of match[1].matchAll(/<image:loc>([^<]+)<\/image:loc>/g)) {
+    assert(actual.includes(image[1]), `${url}: sitemap image appears on page`);
+    sitemapImageCount++;
   }
 }
 const robots = await readFile(path.join(root, 'robots.txt'), 'utf8');
@@ -84,4 +143,4 @@ assert(robots.includes(`Sitemap: ${origin}/sitemap.xml`), 'Sitemap discovery');
 assert(!/^Disallow:\s*\/\s*$/m.test(robots), 'Crawling must not be blocked');
 const language = await readFile(path.join(root, 'language.js'), 'utf8');
 assert(!language.includes('location.replace'), 'Language URLs must not redirect automatically');
-console.log(`SEO checks passed: ${files.length} pages, ${sitemapUrls.length} sitemap URLs, metadata, structured data, language references, images and internal links.`);
+console.log(`SEO checks passed: ${files.length} pages, ${sitemapUrls.length} sitemap URLs, ${imageCount} images with dimensions, ${sitemapImageCount} sitemap images, ${serviceCount} services, portfolio data, metadata, language references and internal anchor links.`);

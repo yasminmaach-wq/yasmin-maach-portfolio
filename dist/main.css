@@ -3194,6 +3194,7 @@ p {
 
 img {
   width: 30px;
+  height: auto;
 }
 
 .skills-headline {
@@ -4535,9 +4536,18 @@ button:hover,
     --bs-gutter-y: 18px;
 }
 
-.services-heading span {
+.services-heading span,
+.services-heading .services-section-title {
   display: inline-block;
   margin-bottom: 20px;
+}
+
+.services-heading .services-section-title {
+  margin-top: 0;
+}
+
+.service-card h3[id] {
+  scroll-margin-top: calc(var(--site-nav-height) + 24px);
 }
 
 .service-card {
@@ -4660,6 +4670,20 @@ button:hover,
     margin-top: 6px;
 }
 
+.service-overview-link {
+  display: inline-block;
+  margin-top: 14px;
+  color: #4d5156;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.55;
+  text-underline-offset: 4px;
+}
+
+.service-card:is(:hover, :focus-within, .is-open) .service-overview-link {
+  color: #fff;
+}
+
 .service-card-details summary:focus-visible {
     outline: 2px solid #22272d;
     outline-offset: 4px;
@@ -4716,6 +4740,7 @@ button:hover,
 }
 
 .services-heading > span,
+.services-heading > .services-section-title,
 .approach-heading > span,
 .process-heading > span {
   font-family: var(--bs-body-font-family);
