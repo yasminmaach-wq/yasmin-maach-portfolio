@@ -2856,6 +2856,15 @@ p {
 }
 
 @media (min-width: 768px) {
+  /* Keep social links directly alongside the desktop contact block. */
+  .footer-content {
+    align-items: center;
+  }
+
+  .footer-icons {
+    padding-top: 0;
+  }
+
   .about-me-content {
     padding-top: 75px;
     padding-bottom: 75px;
