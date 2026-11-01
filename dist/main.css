@@ -6927,6 +6927,20 @@ body.case-page .case-editorial-hero {
   transform: scale(1.04);
 }
 
+/* Keep the entire Intersport monitor visible in both project galleries. */
+.work-page .project-item--intersport .project-image > a {
+  background: #fff;
+}
+
+.work-page .project-item--intersport .project-image > a > video,
+.work-page .project-item--intersport .project-image > a:hover > video {
+  box-sizing: border-box;
+  object-fit: contain;
+  object-position: center top;
+  padding: clamp(16px, 2.4vw, 34px);
+  transform: none;
+}
+
 .work-page .project-item:hover .project-phone-preview {
   transform: scale(1.04);
 }
