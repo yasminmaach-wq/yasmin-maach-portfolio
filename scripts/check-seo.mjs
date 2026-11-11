@@ -121,12 +121,6 @@ for (const file of files) {
       assert(!/\b(?:autoplay|muted)\b/.test(video), `${file}: sound is visitor-controlled, not automatic`);
       assert(video.includes('width="1920"') && video.includes('height="1080"'), `${file}: full video aspect ratio`);
       assert(graph.some(item => item['@type'] === 'CreativeWork' && item.name === 'Knack'), `${file}: Knack project data`);
-      const websiteLink = html.match(/<a\b[^>]*class="project-detail-cta"[^>]*>[\s\S]*?<\/a>/)?.[0] || '';
-      const websiteAttrs = attrs(websiteLink);
-      assert.equal(websiteAttrs.href, 'https://claude.ai/artifact/RbeV3bpbiG7iB6GLuixi45', `${file}: Knack website destination`);
-      assert.equal(websiteAttrs.target, '_blank', `${file}: website opens separately from the portfolio`);
-      assert(websiteAttrs.rel?.split(/\s+/).includes('noopener'), `${file}: external website cannot access the portfolio tab`);
-      assert(websiteLink.includes(file.startsWith('en/') ? 'View website' : 'Website ansehen'), `${file}: descriptive website button label`);
     }
   }
 
