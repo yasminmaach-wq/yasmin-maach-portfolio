@@ -8041,3 +8041,69 @@ body.case-page .case-editorial-hero h1 span {
     background: #fbfbf8;
   }
 }
+
+
+/* Knack: keep both mockup devices visible on the dark project card. */
+.work-page .project-item--knack,
+.work-page .project-item--knack .project-image > a {
+  background: #140d08;
+}
+
+.work-page .project-item--knack::before {
+  background: linear-gradient(to top, rgb(20 13 8 / .98) 0%, rgb(20 13 8 / .76) 32%, transparent 72%);
+}
+
+.work-page .project-item--knack .project-image > a > video,
+.work-page .project-item--knack .project-image > a:hover > video {
+  object-fit: contain;
+  object-position: center top;
+  transform: none;
+}
+
+.work-page .project-item--knack .project-content h2 {
+  color: #fff;
+}
+
+.work-page .project-item--knack .project-category,
+.work-page .project-item--knack .project-year {
+  color: rgb(255 255 255 / .8);
+}
+
+/* Native video controls preserve optional sound without automatic audio. */
+.project-detail--knack .project-detail-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: start;
+  box-sizing: border-box;
+  height: 100svh;
+  min-height: 0;
+  padding: clamp(18px, 3vw, 40px);
+  background: #140d08;
+}
+
+.project-detail--knack .project-detail-media video,
+.project-detail--knack:hover .project-detail-media video {
+  width: 100%;
+  height: auto;
+  max-height: calc(100svh - 80px);
+  object-fit: contain;
+  transform: none;
+  transition: none;
+  cursor: auto !important;
+}
+
+body:has(.project-detail--knack video:hover) .site-cursor {
+  opacity: 0;
+}
+
+@media (max-width: 900px) {
+  .project-detail--knack .project-detail-media {
+    height: auto;
+    padding: 18px;
+  }
+
+  .project-detail--knack .project-detail-media video {
+    max-height: 70svh;
+  }
+}

@@ -75,6 +75,7 @@ for (const file of files) {
       serviceCount += services.length;
     }
     if (/(?:^|\/)work\.html$/.test(file)) {
+      assert(/<body class="work-page">/.test(html), `${file}: shared project gallery layout`);
       const list = graph.find(item => item['@type'] === 'ItemList');
       const targets = [...new Set([...html.matchAll(/<div class="project-content\b[^"]*">([\s\S]*?)<\/div>/g)].flatMap(match => {
         const href = match[1].match(/<a href="([^"]+)">\s*<h2>/)?.[1];
@@ -83,6 +84,24 @@ for (const file of files) {
       assert.deepEqual(list.itemListElement.map(item => item.item.url), targets, `${file}: portfolio data matches visible projects`);
       assert.equal(list.numberOfItems, targets.length, `${file}: project count`);
       list.itemListElement.forEach((item, index) => assert.equal(item.position, index + 1, `${file}: project order`));
+      const firstCard = html.match(/<article\b[^>]*class="project-item\b[^"]*"[^>]*>[\s\S]*?<\/article>/)?.[0];
+      assert(firstCard?.includes('id="knack"'), `${file}: Knack is the first project card`);
+      assert(firstCard.includes('<h2>Knack</h2>') && firstCard.includes('2026'), `${file}: Knack title and year`);
+      const preview = firstCard.match(/<video\b[^>]*>/)?.[0] || '';
+      for (const attribute of ['autoplay', 'muted', 'loop', 'playsinline', 'data-reduced-motion-poster']) {
+        assert(new RegExp(`\\b${attribute}\\b`).test(preview), `${file}: preview ${attribute}`);
+      }
+      assert(preview.includes('poster=') && preview.includes('preload="none"'), `${file}: lightweight poster preview`);
+      const previewSource = firstCard.match(/data-src="([^"]+knack-preview\.mp4)"/)?.[1];
+      assert(previewSource, `${file}: Knack preview video source`);
+      await access(path.join(root, new URL(previewSource, canonical).pathname));
+    }
+    if (/(?:^|\/)project7\.html$/.test(file)) {
+      const video = html.match(/<video\b[^>]*id="knack-video"[^>]*>/)?.[0] || '';
+      assert(/\bcontrols\b/.test(video) && /\bplaysinline\b/.test(video), `${file}: playable Knack video`);
+      assert(!/\b(?:autoplay|muted)\b/.test(video), `${file}: sound is visitor-controlled, not automatic`);
+      assert(video.includes('width="1920"') && video.includes('height="1080"'), `${file}: full video aspect ratio`);
+      assert(graph.some(item => item['@type'] === 'CreativeWork' && item.name === 'Knack'), `${file}: Knack project data`);
     }
   }
 
@@ -132,7 +151,10 @@ let sitemapImageCount = 0;
 for (const match of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
   const url = match[1].match(/<loc>([^<]+)<\/loc>/)[1];
   const page = pages.get(url);
-  const actual = [...page.html.matchAll(/<img\b[^>]*src="([^"]+)"/g)].map(image => new URL(image[1], url).href);
+  const actual = [
+    ...page.html.matchAll(/<img\b[^>]*src="([^"]+)"/g),
+    ...page.html.matchAll(/<video\b[^>]*poster="([^"]+)"/g),
+  ].map(image => new URL(image[1], url).href);
   for (const image of match[1].matchAll(/<image:loc>([^<]+)<\/image:loc>/g)) {
     assert(actual.includes(image[1]), `${url}: sitemap image appears on page`);
     sitemapImageCount++;

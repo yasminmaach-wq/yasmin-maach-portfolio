@@ -174,4 +174,20 @@
     <image:image><image:loc>https://maach-studio.com/images/every-peak-flow-3.webp</image:loc></image:image>
     <image:image><image:loc>https://maach-studio.com/images/every-peak-flow-4.webp</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://maach-studio.com/project7</loc>
+    <lastmod>2026-11-11</lastmod>
+    <image:image><image:loc>https://maach-studio.com/images/knack-poster.png</image:loc></image:image>
+    <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project7" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project7" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project7" />
+  </url>
+  <url>
+    <loc>https://maach-studio.com/en/project7</loc>
+    <lastmod>2026-11-11</lastmod>
+    <image:image><image:loc>https://maach-studio.com/images/knack-poster.png</image:loc></image:image>
+    <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project7" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project7" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project7" />
+  </url>
 </urlset>

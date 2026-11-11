@@ -3,6 +3,7 @@
 
   const activate = (video) => {
     if (video.dataset.loaded) return;
+    if (video.hasAttribute('data-reduced-motion-poster') && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const source = video.querySelector('source[data-src]');
     if (!source) return;
     source.src = source.dataset.src;
