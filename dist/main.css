@@ -8043,39 +8043,19 @@ body.case-page .case-editorial-hero h1 span {
 }
 
 
-/* Knack: show both original devices against a continuous white background. */
+/* Knack: white at rest; inherit the gallery's shared hover treatment. */
 .work-page .project-item--knack,
 .work-page .project-item--knack .project-image > a {
   background: #fff;
 }
 
-.work-page .project-item--knack::before,
-.work-page .project-item--knack:hover::before {
+.work-page .project-item--knack::before {
   background: linear-gradient(to top, rgb(255 255 255 / .97) 0%, rgb(255 255 255 / .62) 47%, transparent 100%);
-  opacity: 1;
 }
 
-.work-page .project-item--knack::after {
-  display: none;
-}
-
-.work-page .project-item--knack .project-image > a > video,
-.work-page .project-item--knack .project-image > a:hover > video {
+.work-page .project-item--knack .project-image > a > video {
   object-fit: contain;
   object-position: center top;
-  transform: none;
-}
-
-.work-page .project-item--knack .project-content h2,
-.work-page .project-item--knack:hover .project-content h2 {
-  color: #111;
-}
-
-.work-page .project-item--knack .project-category,
-.work-page .project-item--knack .project-year,
-.work-page .project-item--knack:hover .project-category,
-.work-page .project-item--knack:hover .project-year {
-  color: rgb(0 0 0 / .58);
 }
 
 /* Native video controls preserve optional sound without automatic audio. */

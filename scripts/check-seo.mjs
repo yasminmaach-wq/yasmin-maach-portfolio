@@ -190,5 +190,7 @@ assert(stylesheet.includes('height: calc(100% - 128px)'), 'EveryPeak preview res
 assert(/\.work-page \.project-item--every-peak-web \.project-preview-video\s*\{\s*background:\s*#fff;/.test(stylesheet), 'EveryPeak laptop card has a white background');
 assert(/\.work-page \.project-item--every-peak-app \.project-phone\s*\{[^}]*box-shadow:\s*none;/.test(stylesheet), 'EveryPeak devices have no outer shadow');
 assert(/\.work-page \.project-item--knack \.project-image > a\s*\{\s*background:\s*#fff;/.test(stylesheet), 'Knack card has a white background');
+assert(!/\.work-page \.project-item--knack(?::hover|::after)/.test(stylesheet), 'Knack inherits the shared overlay and caption hover effect');
+assert(!/\.work-page \.project-item--knack \.project-image > a > video\s*\{[^}]*transform:/.test(stylesheet), 'Knack inherits the shared video hover zoom');
 assert(/\.project-detail--knack \.project-detail-media\s*\{[^}]*background:\s*#fff;/.test(stylesheet), 'Knack project video has a white background');
 console.log(`SEO checks passed: ${files.length} pages, ${sitemapUrls.length} sitemap URLs, ${imageCount} images with dimensions, ${sitemapImageCount} sitemap images, ${serviceCount} services, portfolio data, metadata, language references and internal anchor links.`);
