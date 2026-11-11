@@ -8200,3 +8200,32 @@ body:has(.project-detail--knack video:hover) .site-cursor {
     aspect-ratio: 888 / 1920;
   }
 }
+
+/* Use the existing white-background laptop film without tint or hover shading. */
+.work-page .project-item--every-peak-web,
+.work-page .project-item--every-peak-web .project-image > a,
+.work-page .project-item--every-peak-web .project-preview-video {
+  background: #fff;
+}
+
+.work-page .project-item--every-peak-web::after {
+  display: none;
+}
+
+.work-page .project-item--every-peak-web::before,
+.work-page .project-item--every-peak-web:hover::before {
+  background: linear-gradient(to top, rgb(255 255 255 / .98) 0%, rgb(255 255 255 / .8) 36%, transparent 75%);
+  opacity: 1;
+}
+
+.work-page .project-item--every-peak-web .project-content h2,
+.work-page .project-item--every-peak-web:hover .project-content h2 {
+  color: #111;
+}
+
+.work-page .project-item--every-peak-web .project-category,
+.work-page .project-item--every-peak-web .project-year,
+.work-page .project-item--every-peak-web:hover .project-category,
+.work-page .project-item--every-peak-web:hover .project-year {
+  color: rgb(0 0 0 / .58);
+}

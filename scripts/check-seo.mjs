@@ -89,6 +89,11 @@ for (const file of files) {
       const everyPeakCard = html.match(/<article\b[^>]*id="every-peak"[^>]*>[\s\S]*?<\/article>/)?.[0] || '';
       assert(everyPeakCard.includes('project-item--every-peak-app'), `${file}: isolated EveryPeak app preview styles`);
       assert.equal((everyPeakCard.match(/class="project-phone project-phone--/g) || []).length, 2, `${file}: both EveryPeak phones remain present`);
+      const everyPeakWebCard = html.match(/<article\b[^>]*id="every-peak-duplicate"[^>]*>[\s\S]*?<\/article>/)?.[0] || '';
+      assert(everyPeakWebCard.includes('project-item--every-peak-web'), `${file}: isolated EveryPeak web preview styles`);
+      const whiteLaptopSource = everyPeakWebCard.match(/data-src="([^"]+every-peak-laptop-mockup-white\.mp4)"/)?.[1];
+      assert(whiteLaptopSource, `${file}: white-background EveryPeak laptop film`);
+      await access(path.join(root, new URL(whiteLaptopSource, canonical).pathname));
       assert(firstCard.includes('<h2>Knack</h2>') && firstCard.includes('2026'), `${file}: Knack title and year`);
       const preview = firstCard.match(/<video\b[^>]*>/)?.[0] || '';
       for (const attribute of ['autoplay', 'muted', 'loop', 'playsinline', 'data-reduced-motion-poster']) {
@@ -171,6 +176,7 @@ assert(!language.includes('location.replace'), 'Language URLs must not redirect 
 const stylesheet = await readFile(path.join(root, 'main.css'), 'utf8');
 assert(/\.work-page \.project-item--every-peak-app \.project-phone-preview\s*\{\s*background:\s*#fff;/.test(stylesheet), 'EveryPeak preview has a white background');
 assert(stylesheet.includes('height: calc(100% - 128px)'), 'EveryPeak preview reserves space for its caption');
+assert(/\.work-page \.project-item--every-peak-web \.project-preview-video\s*\{\s*background:\s*#fff;/.test(stylesheet), 'EveryPeak laptop card has a white background');
 assert(/\.work-page \.project-item--every-peak-app \.project-phone\s*\{[^}]*box-shadow:\s*none;/.test(stylesheet), 'EveryPeak devices have no outer shadow');
 assert(/\.work-page \.project-item--knack \.project-image > a\s*\{\s*background:\s*#fff;/.test(stylesheet), 'Knack card has a white background');
 assert(/\.project-detail--knack \.project-detail-media\s*\{[^}]*background:\s*#fff;/.test(stylesheet), 'Knack project video has a white background');
