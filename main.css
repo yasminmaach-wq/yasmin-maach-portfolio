@@ -8147,7 +8147,8 @@ body:has(.project-detail--knack video:hover) .site-cursor {
   padding: 2px;
   border-width: 2px;
   border-radius: 17% / 8%;
-  box-shadow: 0 10px 18px rgb(0 0 0 / .14), inset 0 0 0 1px rgb(255 255 255 / .2);
+  box-shadow: none;
+  filter: none;
 }
 
 .work-page .project-item--every-peak-app .project-phone video {
