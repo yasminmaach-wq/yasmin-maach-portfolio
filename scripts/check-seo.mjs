@@ -89,6 +89,17 @@ for (const file of files) {
       const everyPeakCard = html.match(/<article\b[^>]*id="every-peak"[^>]*>[\s\S]*?<\/article>/)?.[0] || '';
       assert(everyPeakCard.includes('project-item--every-peak-app'), `${file}: isolated EveryPeak app preview styles`);
       assert.equal((everyPeakCard.match(/class="project-phone project-phone--/g) || []).length, 2, `${file}: both EveryPeak phones remain present`);
+      const rightPhone = everyPeakCard.match(/<span class="project-phone project-phone--right">[\s\S]*?<\/video>/)?.[0] || '';
+      const mapVideoSource = rightPhone.match(/data-src="([^"]+every-peak-map-demo-20261111\.mp4)"/)?.[1];
+      assert(mapVideoSource, `${file}: new EveryPeak map recording in the right phone`);
+      await access(path.join(root, new URL(mapVideoSource, canonical).pathname));
+      const mapPoster = rightPhone.match(/poster="([^"]+every-peak-map-demo-20261111\.jpg)"/)?.[1];
+      assert(mapPoster, `${file}: clean first-frame poster for the new map recording`);
+      await access(path.join(root, new URL(mapPoster, canonical).pathname));
+      for (const attribute of ['autoplay', 'muted', 'loop', 'playsinline']) {
+        assert(new RegExp(`\\b${attribute}\\b`).test(rightPhone), `${file}: map preview ${attribute}`);
+      }
+      assert(everyPeakCard.includes('every-peak-demo-one.mp4'), `${file}: left phone recording remains unchanged`);
       const everyPeakWebCard = html.match(/<article\b[^>]*id="every-peak-duplicate"[^>]*>[\s\S]*?<\/article>/)?.[0] || '';
       assert(everyPeakWebCard.includes('project-item--every-peak-web'), `${file}: isolated EveryPeak web preview styles`);
       const whiteLaptopSource = everyPeakWebCard.match(/data-src="([^"]+every-peak-laptop-mockup-white\.mp4)"/)?.[1];
