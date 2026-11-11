@@ -92,7 +92,7 @@ for (const file of files) {
         assert(new RegExp(`\\b${attribute}\\b`).test(preview), `${file}: preview ${attribute}`);
       }
       assert(preview.includes('poster=') && preview.includes('preload="none"'), `${file}: lightweight poster preview`);
-      const previewSource = firstCard.match(/data-src="([^"]+knack-preview\.mp4)"/)?.[1];
+      const previewSource = firstCard.match(/data-src="([^"]+knack-preview\.mp4(?:\?v=[^"]+)?)"/)?.[1];
       assert(previewSource, `${file}: Knack preview video source`);
       await access(path.join(root, new URL(previewSource, canonical).pathname));
     }
@@ -165,4 +165,7 @@ assert(robots.includes(`Sitemap: ${origin}/sitemap.xml`), 'Sitemap discovery');
 assert(!/^Disallow:\s*\/\s*$/m.test(robots), 'Crawling must not be blocked');
 const language = await readFile(path.join(root, 'language.js'), 'utf8');
 assert(!language.includes('location.replace'), 'Language URLs must not redirect automatically');
+const stylesheet = await readFile(path.join(root, 'main.css'), 'utf8');
+assert(/\.work-page \.project-item--knack \.project-image > a\s*\{\s*background:\s*#fff;/.test(stylesheet), 'Knack card has a white background');
+assert(/\.project-detail--knack \.project-detail-media\s*\{[^}]*background:\s*#fff;/.test(stylesheet), 'Knack project video has a white background');
 console.log(`SEO checks passed: ${files.length} pages, ${sitemapUrls.length} sitemap URLs, ${imageCount} images with dimensions, ${sitemapImageCount} sitemap images, ${serviceCount} services, portfolio data, metadata, language references and internal anchor links.`);
