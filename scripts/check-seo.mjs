@@ -86,6 +86,9 @@ for (const file of files) {
       list.itemListElement.forEach((item, index) => assert.equal(item.position, index + 1, `${file}: project order`));
       const firstCard = html.match(/<article\b[^>]*class="project-item\b[^"]*"[^>]*>[\s\S]*?<\/article>/)?.[0];
       assert(firstCard?.includes('id="knack"'), `${file}: Knack is the first project card`);
+      const everyPeakCard = html.match(/<article\b[^>]*id="every-peak"[^>]*>[\s\S]*?<\/article>/)?.[0] || '';
+      assert(everyPeakCard.includes('project-item--every-peak-app'), `${file}: isolated EveryPeak app preview styles`);
+      assert.equal((everyPeakCard.match(/class="project-phone project-phone--/g) || []).length, 2, `${file}: both EveryPeak phones remain present`);
       assert(firstCard.includes('<h2>Knack</h2>') && firstCard.includes('2026'), `${file}: Knack title and year`);
       const preview = firstCard.match(/<video\b[^>]*>/)?.[0] || '';
       for (const attribute of ['autoplay', 'muted', 'loop', 'playsinline', 'data-reduced-motion-poster']) {
@@ -166,6 +169,8 @@ assert(!/^Disallow:\s*\/\s*$/m.test(robots), 'Crawling must not be blocked');
 const language = await readFile(path.join(root, 'language.js'), 'utf8');
 assert(!language.includes('location.replace'), 'Language URLs must not redirect automatically');
 const stylesheet = await readFile(path.join(root, 'main.css'), 'utf8');
+assert(/\.work-page \.project-item--every-peak-app \.project-phone-preview\s*\{\s*background:\s*#fff;/.test(stylesheet), 'EveryPeak preview has a white background');
+assert(stylesheet.includes('height: calc(100% - 128px)'), 'EveryPeak preview reserves space for its caption');
 assert(/\.work-page \.project-item--knack \.project-image > a\s*\{\s*background:\s*#fff;/.test(stylesheet), 'Knack card has a white background');
 assert(/\.project-detail--knack \.project-detail-media\s*\{[^}]*background:\s*#fff;/.test(stylesheet), 'Knack project video has a white background');
 console.log(`SEO checks passed: ${files.length} pages, ${sitemapUrls.length} sitemap URLs, ${imageCount} images with dimensions, ${sitemapImageCount} sitemap images, ${serviceCount} services, portfolio data, metadata, language references and internal anchor links.`);
