@@ -28,17 +28,18 @@
     <meta name="twitter:image" content="https://maach-studio.com/images/portrait-yasmin-about-color.png" />
     <meta name="twitter:image:alt" content="Yasmin Maach, UI/UX and web designer in Innsbruck" />
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://maach-studio.com/#website","url":"https://maach-studio.com/","name":"maach.studio","alternateName":"Yasmin Maach Studio","inLanguage":["de-AT","en"],"publisher":{"@id":"https://maach-studio.com/#studio"}},{"@type":"Organization","@id":"https://maach-studio.com/#studio","name":"maach.studio","url":"https://maach-studio.com/","logo":{"@type":"ImageObject","url":"https://maach-studio.com/apple-touch-icon.png","width":180,"height":180},"founder":{"@id":"https://maach-studio.com/#yasmin-maach"},"email":"design@yasminmaach.com","telephone":"+4369910603456","sameAs":["https://www.linkedin.com/in/yasmin-maach/","https://www.instagram.com/maach.design/"],"address":{"@type":"PostalAddress","streetAddress":"Pembaurstraße 14","postalCode":"6020","addressLocality":"Innsbruck","addressCountry":"AT"}},{"@type":"Person","@id":"https://maach-studio.com/#yasmin-maach","name":"Yasmin Maach","url":"https://maach-studio.com/about","image":"https://maach-studio.com/images/portrait-yasmin-about-color.png","jobTitle":"Digital Product Designer","homeLocation":{"@type":"City","name":"Innsbruck"},"knowsAbout":["UI/UX Design","Webdesign","Branding","Digital Product Design"],"sameAs":["https://www.linkedin.com/in/yasmin-maach/","https://www.instagram.com/maach.design/"],"worksFor":{"@id":"https://maach-studio.com/#studio"}},{"@type":"WebPage","@id":"https://maach-studio.com/en/#webpage","url":"https://maach-studio.com/en/","name":"UI/UX & Web Design in Innsbruck | maach.studio","description":"Yasmin Maach designs user-centred apps, websites and brands. Explore UI/UX design, web design and branding from Innsbruck, Austria.","inLanguage":"en","isPartOf":{"@id":"https://maach-studio.com/#website"},"publisher":{"@id":"https://maach-studio.com/#studio"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://maach-studio.com/images/portrait-yasmin-about-color.png","width":1024,"height":1536}}]}</script>
-    <link rel="icon" href="/favicon.png?v=20261031-02" type="image/png" sizes="64x64" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261031-02" sizes="180x180" />
+    <link rel="icon" href="/favicon.png?v=20261118-sphere" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261118-sphere" sizes="180x180" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="../main.css?v=20261112-home9" />
+  <link rel="stylesheet" href="../main.css?v=20261118-dot1" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Coda:wght@400;800&display=swap" rel="stylesheet" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet" />
-      <script src="../language.js?v=20261031-seo1" defer></script>
+      <script src="../language.js?v=20261117-scr1" defer></script>
+    <script>/* Hero entrance: hide the wordmark until it starts. The long intro (light, particles, O) runs once per visit and not with data saving on; later visits get the short letter fly-in (fallback 12 s / 6 s). */ (function () { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; var root = document.documentElement, intro = true; try { intro = !sessionStorage.getItem('maach-intro-seen'); } catch (e) {} if (navigator.connection && navigator.connection.saveData) intro = false; root.classList.add('js-entrance'); if (intro) root.classList.add('js-intro', 'hero-ui-pending'); setTimeout(function () { root.classList.remove('js-entrance', 'js-intro', 'hero-ui-pending'); }, intro ? 12000 : 6000); })();</script>
   </head>
   <body class="home-page">
     <nav class="site-nav" aria-label="Hauptnavigation">
@@ -77,16 +78,20 @@
     </nav>
     <header class="row g-3">
       <h1 class="col-12">
-        Digital Product Designer<br />
-        <span class="hero-role-focus">UI/UX · Web Design · Branding</span>
+        <span class="visually-hidden">Digital Product Designer</span>
+        <span class="hero-role-focus visually-hidden">UI/UX · Web Design · Branding</span>
       </h1>
+      <div class="hero-wordmark" aria-hidden="true">
+        <span class="hero-wordmark__line">MAACH<span class="hero-wordmark__o hero-wordmark__o--dot"><canvas class="hero-corner-animation" aria-hidden="true"></canvas></span></span>
+        <span class="hero-wordmark__line">STUDIO</span>
+      </div>
       <div class="hero-signature col-12">
         <p class="hero-signature-meta">Digital Product Designer <span aria-hidden="true">•</span> Innsbruck</p>
         <p
           class="hero-subtitle hero-scramble"
-          data-scramble-items='["Strategic thinking. Intuitive design.","More than 9 years of experience creating visual and digital solutions –","Supported by hands-on development experience and technical understanding."]'
+          data-scramble-items='["UI/UX · Web Design · Branding","Strategic thinking. Intuitive design.","More than 9 years of experience creating visual and digital solutions –","Supported by hands-on development experience and technical understanding."]'
         >
-          Strategic thinking. Intuitive design.
+          UI/UX · Web Design · Branding
         </p>
       </div>
       <div class="vertical-message">GLAD YOU'RE HERE.</div>
@@ -156,7 +161,6 @@
 
         </div>
       </section>
-
       <section class="projects-content">
         <h2 class="projects-marquee" aria-label="UI/UX Design. Webdesign. Branding.">
           <span class="projects-marquee-track">
@@ -282,20 +286,14 @@
         </div>
         <div class="col-12 col-lg-5 facts-me-grid">
           <div class="facts-me-container">
-            <img width="960" height="960" decoding="async" loading="lazy" src="../icons/icon-person.svg" alt="" aria-hidden="true" />
-            <div>9+ <br />Professional experience</div>
+            <div class="facts-me-number"><span data-count-to="9">9</span>+</div>
+            <div class="facts-me-label">Years of professional experience</div>
           </div>
           <div class="facts-me-container">
-            <img width="960" height="960" decoding="async" loading="lazy" src="../icons/icon-project.svg" alt="" aria-hidden="true" />
-            <div>50+ <br />Projects</div>
+            <div class="facts-me-number"><span data-count-to="50">50</span>+</div>
+            <div class="facts-me-label">Projects</div>
           </div>
-          <div class="facts-me-container">
-            <img width="960" height="960" decoding="async" loading="lazy" src="../icons/icon-heart.svg" alt="" aria-hidden="true" />
-            <div>
-              <span class="fact-line">Passion for</span><br />
-              <span class="fact-line">design and technology</span>
-            </div>
-          </div>
+          <p class="facts-me-passion">Passion for design and technology</p>
         </div>
       </section>
       <section class="cta-content row g-4">
@@ -345,5 +343,175 @@
       </nav>
     </footer>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  </body>
+    <script>
+      (() => {
+        const canvas = document.querySelector('.hero-corner-animation');
+        const hero = canvas?.closest('header');
+
+        if (!canvas) return;
+
+        if (hero && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+          let targetX = 0;
+          let targetY = 0;
+          let pointerY = 0;
+          let currentX = 0;
+          let currentY = 0;
+
+          const updateMotion = () => {
+            currentX += (targetX - currentX) * 0.12;
+            currentY += (targetY + pointerY - currentY) * 0.12;
+            canvas.style.setProperty('--service-motion-x', `${currentX.toFixed(2)}px`);
+            canvas.style.setProperty('--service-motion-y', `${currentY.toFixed(2)}px`);
+            requestAnimationFrame(updateMotion);
+          };
+
+          const updateScrollMotion = () => {
+            const bounds = hero.getBoundingClientRect();
+            const heroCenter = bounds.top + bounds.height / 2;
+            targetY = Math.max(-32, Math.min(32, (window.innerHeight / 2 - heroCenter) * 0.065));
+          };
+
+          if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+            const resetPointerMotion = () => {
+              targetX = 0;
+              pointerY = 0;
+            };
+
+            window.addEventListener('pointermove', (event) => {
+              const bounds = hero.getBoundingClientRect();
+              const isOverHero = event.clientX >= bounds.left && event.clientX <= bounds.right
+                && event.clientY >= bounds.top && event.clientY <= bounds.bottom;
+
+              if (!isOverHero) {
+                resetPointerMotion();
+                return;
+              }
+
+              const offsetX = Math.max(-1, Math.min(1, (event.clientX - (bounds.left + bounds.width / 2)) / (bounds.width / 2)));
+              const offsetY = Math.max(-1, Math.min(1, (event.clientY - (bounds.top + bounds.height / 2)) / (bounds.height / 2)));
+              // Stronger two-axis tracking, bounded to the available hero area.
+              targetX = offsetX * Math.min(112, bounds.width * 0.09);
+              pointerY = offsetY * Math.min(72, bounds.height * 0.11);
+            }, { passive: true });
+
+            document.documentElement.addEventListener('pointerleave', resetPointerMotion);
+            window.addEventListener('blur', resetPointerMotion);
+          }
+
+          window.addEventListener('scroll', updateScrollMotion, { passive: true });
+          updateScrollMotion();
+          requestAnimationFrame(updateMotion);
+        }
+
+        const context = canvas.getContext('2d');
+        // Square drawing surface (the former video was square; the CSS relies on that ratio).
+        canvas.width = 720;
+        canvas.height = 720;
+
+        /* The O: a slowly turning sphere of white light points – a thin shell, denser towards
+           the poles. Drawn live (no video), at most 30 times a second, and resting while the
+           intro hides it or the hero is off screen. */
+        const root = document.documentElement;
+        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const points = Array.from({ length: 1700 }, () => {
+          const u = Math.random() * 2 - 1;
+          const y = Math.sign(u) * Math.abs(u) ** 0.6;
+          const ring = Math.sqrt(1 - y * y);
+          const angle = Math.random() * Math.PI * 2;
+          const shell = 0.9 + Math.random() * 0.1;
+          return {
+            x: ring * Math.cos(angle) * shell,
+            y: y * shell,
+            z: ring * Math.sin(angle) * shell,
+            size: Math.random() < 0.12 ? 1.8 : 1,
+            alpha: 0.45 + Math.random() * 0.55,
+          };
+        });
+
+        let onScreen = true;
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; }).observe(canvas);
+        }
+
+        let turn = 0;
+        let last = 0;
+        let drawn = false;
+        const TILT = 0.25;
+        const draw = (now) => {
+          requestAnimationFrame(draw);
+          const resting = root.classList.contains('js-intro') || root.classList.contains('hero-swirling');
+          if (drawn && (!onScreen || resting || now - last < 30)) return;
+          const step = last ? Math.min(100, now - last) : 0;
+          last = now;
+          if (!still) turn += step * 0.00028;
+
+          const ratio = Math.min(2, window.devicePixelRatio || 1);
+          const width = Math.round(canvas.clientWidth * ratio);
+          const height = width; // always square
+          if (!width || !height) return;
+          if (canvas.width !== width || canvas.height !== height) {
+            canvas.width = width;
+            canvas.height = height;
+          }
+          context.clearRect(0, 0, width, height);
+          const radius = Math.min(width, height) * 0.45;
+          const cx = width / 2;
+          const cy = height / 2;
+          const cosTurn = Math.cos(turn);
+          const sinTurn = Math.sin(turn);
+          const cosTilt = Math.cos(TILT);
+          const sinTilt = Math.sin(TILT);
+          context.fillStyle = '#fff';
+          // As many points as the size allows: a small O (phones) gets fewer, so it stays airy.
+          const shown = Math.max(180, Math.min(points.length, Math.round((width * height) / (ratio * ratio) * 0.06)));
+          for (let index = 0; index < shown; index += 1) {
+            const p = points[index];
+            const x = p.x * cosTurn + p.z * sinTurn;
+            const z0 = -p.x * sinTurn + p.z * cosTurn;
+            const y = p.y * cosTilt - z0 * sinTilt;
+            const z = p.y * sinTilt + z0 * cosTilt;
+            const near = 0.55 + 0.45 * ((z + 1) / 2); // points in front are brighter and larger
+            const size = p.size * ratio * (0.8 + 0.4 * near);
+            context.globalAlpha = p.alpha * near;
+            context.fillRect(cx + x * radius - size / 2, cy + y * radius - size / 2, size, size);
+          }
+          context.globalAlpha = 1;
+          drawn = true;
+        };
+        requestAnimationFrame(draw);
+      })();
+    </script>
+    <script>
+      (() => {
+        // Key figures count up once they scroll into view (skipped for reduced motion).
+        const counters = [...document.querySelectorAll('[data-count-to]')];
+        if (!counters.length || !('IntersectionObserver' in window)) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        counters.forEach((counter) => (counter.textContent = '0'));
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            observer.unobserve(entry.target);
+            const counter = entry.target;
+            const target = Number(counter.dataset.countTo) || 0;
+            const start = performance.now();
+            const tick = (now) => {
+              const progress = Math.min(1, (now - start) / 1400);
+              counter.textContent = String(Math.round(target * (1 - Math.pow(1 - progress, 3))));
+              if (progress < 1) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+          });
+        }, { threshold: 0.6 });
+        counters.forEach((counter) => observer.observe(counter));
+      })();
+    </script>
+    <script src="../hero-wordmark.js?v=20261118-01" defer></script>
+    <script src="../hero-morph.js?v=20261118-dot3" defer></script>
+    <script src="../hero-spin.js?v=20261114-01" defer></script>
+    <script src="../hero-ambient.js?v=20261117-03" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+    <script src="../smooth-scroll.js?v=20261115-01" defer></script>
+      <script src="../o-loader.js?v=20261117-01" defer></script>
+</body>
 </html>

@@ -2305,41 +2305,43 @@ p {
   font-size: 0.8rem;
 }
 
+/* Key figures: large numbers that count up, no icons. */
 .facts-me-grid {
-  display: flex !important;
-  justify-content: space-between !important;
-  align-items: center !important;
-  gap: 8px;
-  min-height: 200px;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: 28px 32px;
   padding: 32px 0 32px 86px;
 }
 
 .facts-me-container {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  flex: 1 1 0;
+  gap: 10px;
   min-width: 0;
-
   font-size: 0.8rem;
-  img {
-    width: 32px;
-    margin-bottom: 14px;
-    filter: invert(1);
-  }
 }
 
-.facts-me-container:last-of-type,
-.facts-me-container:first-of-type {
-  div {
-    width: 100%;
-  }
+.facts-me-number {
+  font-family: "Coda", system-ui;
+  font-size: clamp(3rem, 6vw, 5.2rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
 }
 
-.fact-line {
-  white-space: nowrap;
+.facts-me-label {
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 0.85rem;
+}
+
+.facts-me-passion {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 0.85rem;
 }
 
 @media (max-width: 767.98px) {
@@ -2352,15 +2354,8 @@ p {
   }
 
   .facts-me-grid {
-    flex-direction: column;
-    gap: 28px;
-    min-height: auto;
-    padding: 32px 0;
-  }
-
-  .facts-me-container {
-    flex: 0 1 auto;
-    width: 100%;
+    gap: 24px 20px;
+    padding: 32px 0 32px 13.5px;
   }
 
 }
@@ -8251,4 +8246,433 @@ body:has(.project-detail--knack video:hover) .site-cursor {
 .work-page .project-item--every-peak-web:hover .project-category,
 .work-page .project-item--every-peak-web:hover .project-year {
   color: rgb(0 0 0 / .58);
+}
+
+/* Two-column project grid with an odd number of cards: hide the empty black
+   cell next to the last card (and the frame around it) with the page background. */
+@media (min-width: 641px) {
+  .work-page .projects-list:has(> .project-item:last-child:nth-child(odd))::after {
+    content: "";
+    margin: 0 -1px -1px 0;
+    background: var(--projects-empty-cell-bg, #fff);
+  }
+}
+
+/* =========================================================================
+   Hero wordmark "MAACH. / STUDIO": huge type across the hero.
+   hero-wordmark.js renders it with a WebGL intro (grainy pixels resolving)
+   and a pointer smear; without it the HTML text below stays visible.
+   ========================================================================= */
+.hero-wordmark {
+  position: absolute;
+  top: clamp(60px, 11vh, 110px);
+  left: 25px;
+  /* Leaves room for the vertical message on the right. */
+  width: calc(min(100vw, 1200px) - 150px);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  color: #fff;
+  /* Same typeface and weight as the nav logo, so the wordmark turns into the logo. */
+  font-family: "Coda", system-ui;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Each line fills the width of the wordmark box. */
+.hero-wordmark__line {
+  display: block;
+  font-size: 23cqw;
+  white-space: nowrap;
+}
+
+.hero-wordmark.is-webgl .hero-wordmark__line {
+  color: transparent;
+}
+
+.hero-wordmark__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 767.98px) {
+  .hero-wordmark {
+    top: 22%;
+    width: calc(100vw - 105px);
+  }
+}
+
+/* 3D hero object: original iridescent colours (no colour change).
+   hero-spin.js turns it around its own centre while scrolling via `rotate`. */
+
+/* Home page: the nav logo appears only once the hero has been scrolled past
+   (class set by hero-wordmark.js; without JS the logo stays visible). */
+body.home-page.has-hero-logo-reveal .site-nav .potrait-img-link {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.5s;
+}
+
+body.home-page.has-hero-logo-reveal.is-past-hero .site-nav .potrait-img-link {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+}
+
+/* With the scroll morph (hero-morph.js) the script alone drives the logo's opacity: no CSS
+   transition or offset, otherwise the logo lags behind and looks see-through for a moment. */
+body.home-page.has-hero-logo-reveal.has-wordmark-morph .site-nav .potrait-img-link,
+body.home-page.has-hero-logo-reveal.has-wordmark-morph.is-past-hero .site-nav .potrait-img-link {
+  transform: none;
+  transition: none;
+}
+
+/* Home hero: the gold 3D object replaces the "O" in "STUDIO".
+   Cap height, on the baseline, normal letter spacing to the "I". */
+.hero-wordmark__o {
+  position: relative;
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.06em;
+  vertical-align: baseline;
+}
+
+/* The body fills ~87 % of the canvas. 120 % makes it about as tall as the capitals;
+   left is set so its left edge (and the gap to the "I") stays where it was,
+   top keeps it centred on the letter height. */
+.hero-wordmark__o .hero-corner-animation {
+  position: absolute;
+  top: 0%;
+  left: -8%;
+  right: auto;
+  bottom: auto;
+  width: 120%;
+  height: 120%;
+  transform: none;
+  animation: none;
+  object-fit: contain;
+}
+
+/* Soft scrolling (smooth-scroll.js / Lenis). Bootstrap's :root { scroll-behavior: smooth }
+   must stay off while Lenis is active, otherwise both smooth the scroll. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+html.lenis,
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Scroll morph of the hero wordmark into the nav logo (hero-morph.js). */
+body.has-wordmark-morph .site-nav .potrait-img-link,
+body.has-wordmark-morph.has-hero-logo-reveal .site-nav .potrait-img-link {
+  transform: none;
+  transition: none;
+}
+
+.hero-wordmark__line {
+  will-change: transform;
+}
+
+/* While morphing, the plain HTML letters move (the WebGL canvas cannot). */
+.hero-wordmark.is-morphing .hero-wordmark__line,
+.hero-wordmark.is-docked .hero-wordmark__line {
+  color: #fff !important;
+}
+
+.hero-wordmark.is-morphing .hero-wordmark__canvas,
+.hero-wordmark.is-docked .hero-wordmark__canvas {
+  opacity: 0;
+}
+
+/* Landed: the real nav logo takes over. */
+.hero-wordmark.is-docked {
+  visibility: hidden;
+}
+
+/* Idea 4: the shimmering O fades as it rolls away, a plain letter O fades in. */
+.hero-wordmark__o .hero-corner-animation {
+  opacity: var(--orb-fade, 1);
+}
+
+/* The plain letter O stays in the line while the shimmering O rolls away. */
+.hero-wordmark__line {
+  position: relative;
+}
+
+/* Since 2026-11-18 the sphere is the full stop of "MAACH." – an oversized dot, about half the
+   letter height, sitting on the baseline; the canvas is centred on its box. */
+.hero-wordmark__o--dot {
+  width: 0.34em;
+  height: 0.34em;
+  margin-left: 0.05em;
+}
+
+.hero-wordmark__o--dot .hero-corner-animation {
+  top: -10%;
+  left: -10%;
+}
+
+.hero-wordmark__o-letter {
+  position: absolute;
+  top: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero-wordmark__o-letter::before {
+  content: "O";
+}
+
+.hero-wordmark:not(.is-morphing):not(.is-docked) .hero-wordmark__o-letter {
+  opacity: 0 !important;
+}
+
+/* While morphing, the wordmark passes over the (black) nav bar on its way to the logo. */
+.hero-wordmark.is-morphing {
+  z-index: 1001;
+}
+
+/* =========================================================================
+   Hero ambience (hero-ambient.js): soft glow in the O's pastel colours that
+   follows the pointer, plus fine film grain. Sits above the black hero
+   background and below all hero content.
+   ========================================================================= */
+.hero-ambient {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  /* The header is a Bootstrap .row: its children are capped at 100 % width and padded. */
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Fine film grain: greyscale SVG noise, shifted in small steps. */
+.hero-ambient__grain {
+  position: absolute;
+  inset: -50%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  opacity: 0.09;
+  animation: hero-grain 0.9s steps(6) infinite;
+}
+
+@keyframes hero-grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-4%, 3%); }
+  40% { transform: translate(3%, -5%); }
+  60% { transform: translate(-6%, -2%); }
+  80% { transform: translate(5%, 4%); }
+  100% { transform: translate(-2%, 6%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-ambient__grain {
+    animation: none;
+  }
+}
+
+/* Smooth start of the morph: WebGL letters and HTML letters cross-fade. */
+.hero-wordmark__canvas {
+  transition: opacity 0.35s ease;
+}
+
+.hero-wordmark .hero-wordmark__line {
+  transition: color 0.35s ease;
+}
+
+/* =========================================================================
+   Hero wordmark: entrance (replaces the former WebGL pixel/smear effect).
+   ========================================================================= */
+
+/* Until the entrance script starts, html.js-entrance keeps the letters and the O hidden
+   (a timer in <head> lifts it). The letters are plain white; the sheen was removed. */
+html.js-entrance .hero-wordmark:not(.is-entered) .hero-wordmark__line {
+  color: transparent;
+}
+
+html.js-entrance .hero-wordmark:not(.is-entered) .hero-wordmark__o {
+  opacity: 0;
+}
+
+/* Entrance layer (hero-wordmark.js): single letters flying together in 3D. */
+.hero-wordmark__fly {
+  position: absolute;
+  inset: 0;
+  perspective: 1100px;
+  pointer-events: none;
+}
+
+.hero-wordmark__fly > span {
+  position: absolute;
+  color: #fff;
+  letter-spacing: 0;
+  white-space: pre;
+  will-change: transform, opacity, filter;
+}
+
+/* The point of light the O is born from (entrance, DE home). */
+.hero-wordmark__spark {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 56%, rgba(255, 255, 255, 0.55) 64%, rgba(255, 255, 255, 0) 72%);
+  box-shadow: 0 0 34px 10px rgba(255, 255, 255, 0.28), 0 0 110px 40px rgba(255, 255, 255, 0.1);
+  will-change: transform, opacity;
+}
+
+/* Intro (DE home): the page starts on a black screen with only the point of light. */
+html.js-intro body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: #000;
+}
+
+/* During the intro, navigation and hero texts wait; hero-wordmark.js fades them in one after
+   another once the name stands. */
+html.hero-ui-pending .site-nav .nav-cta,
+html.hero-ui-pending .site-nav .site-nav-toggle,
+html.hero-ui-pending body.home-page > header .hero-signature,
+html.hero-ui-pending body.home-page > header .vertical-message {
+  opacity: 0;
+}
+
+.hero-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: #000;
+  pointer-events: none;
+}
+
+.hero-intro__swirl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-intro .hero-wordmark__spark {
+  left: 50%;
+  top: 50%;
+}
+
+/* During the fly-in the O stays visible for its own animation. */
+html.js-entrance .hero-wordmark.is-entering .hero-wordmark__o {
+  opacity: 1;
+}
+
+/* =========================================================================
+   The O as a recurring brand mark (images/o-mark.webp, a still of the shimmering O).
+   ========================================================================= */
+
+/* Intro story line (hero-wordmark.js): "Aus vielen Ideen … / … wird ein klares Produkt." */
+.hero-intro__caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16vh;
+  margin: 0;
+  height: 1.6em;
+  text-align: center;
+  font-family: "Manrope", sans-serif;
+  font-weight: 500;
+  font-size: clamp(14px, 1.5vw, 18px);
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.hero-intro__caption span {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+/* Page-change indicator (o-loader.js). */
+.o-loader {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 3000;
+  width: 44px;
+  height: 44px;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.o-loader.is-visible {
+  opacity: 1;
+}
+
+/* The mark is a white sphere of light points, so it sits on a small black disc. */
+.o-loader {
+  padding: 4px;
+  border-radius: 50%;
+  background: #000;
+}
+
+.o-loader img {
+  width: 100%;
+  height: 100%;
+}
+
+/* 404: the zero is the O. */
+.error-code .error-four {
+  opacity: 0.12;
+}
+
+.error-code .error-o {
+  display: inline-block;
+  width: 0.78em;
+  height: 0.78em;
+  margin: 0 0.02em;
+  vertical-align: -0.02em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .o-loader img,
+  .error-code .error-o {
+    animation: o-mark-turn 18s linear infinite;
+  }
+
+  .o-loader img {
+    animation-duration: 1.4s;
+  }
+}
+
+@keyframes o-mark-turn {
+  to {
+    transform: rotate(360deg);
+  }
 }

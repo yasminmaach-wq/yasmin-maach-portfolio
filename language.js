@@ -140,9 +140,10 @@
   const createHeroContrastFragment = (text) => {
     const fragment = document.createDocumentFragment();
 
-    text.split(/(\s+)/).forEach((part) => {
+    // Split on ordinary whitespace only, so a non-breaking space keeps "Webdesign ·" together.
+    text.split(/([ \t\n\r]+)/).forEach((part) => {
       if (!part) return;
-      if (/^\s+$/.test(part)) {
+      if (/^[ \t\n\r]+$/.test(part)) {
         fragment.append(document.createTextNode(part));
         return;
       }
@@ -305,7 +306,20 @@
       }, delay);
     };
 
-    playScramble({ delay: 300 });
+    // On the home page the subtitle only starts changing once the big wordmark stands
+    // (hero-wordmark.js dispatches "maach:wordmark-entered"), so two effects never run at once.
+    if (document.documentElement.classList.contains("js-entrance")) {
+      let started = false;
+      const start = () => {
+        if (started) return;
+        started = true;
+        playScramble({ delay: 900 });
+      };
+      window.addEventListener("maach:wordmark-entered", start, { once: true });
+      window.setTimeout(start, 13000);
+    } else {
+      playScramble({ delay: 300 });
+    }
     reducedMotion.addEventListener("change", () => playScramble());
   }
 
