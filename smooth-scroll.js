@@ -31,9 +31,10 @@
     history.pushState(null, '', url.hash);
   });
 
-  /* Pause while the full-screen menu is open. */
+  /* Pause while the full-screen menu is open – and during the home intro (hero-wordmark.js holds
+     the page still with html.intro-scroll-lock). */
   new MutationObserver(() => {
-    if (document.body.classList.contains('menu-open')) lenis.stop();
+    if (document.body.classList.contains('menu-open') || document.documentElement.classList.contains('intro-scroll-lock')) lenis.stop();
     else lenis.start();
   }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 })();

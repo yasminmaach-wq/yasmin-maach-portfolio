@@ -38,7 +38,7 @@
     const navCta = document.createElement("a");
     navCta.className = "nav-cta";
     navCta.href = document.documentElement.lang.startsWith("en") ? "/en/contact" : "/contact";
-    navCta.textContent = "Get in touch";
+    navCta.textContent = document.documentElement.lang.startsWith("en") ? "Get in touch" : "Projekt anfragen";
     navActionReference.before(navCta);
   }
 
@@ -99,7 +99,18 @@
 
     const toggleBounds = navigationToggle.getBoundingClientRect();
     const headerBounds = heroHeader.getBoundingClientRect();
-    const toggleCenter = toggleBounds.left + toggleBounds.width / 2;
+    let toggleCenter = toggleBounds.left + toggleBounds.width / 2;
+    if (!toggleBounds.width && siteNavigation) {
+      // Wide screens show the menu items instead of the (hidden) menu button: keep the message
+      // where the button's centre was – 22 px in from the right end of the header controls.
+      const rightEdge = Math.max(
+        ...[...siteNavigation.children].map((element) => {
+          const bounds = element.getBoundingClientRect();
+          return bounds.width ? bounds.right : -Infinity;
+        }),
+      );
+      if (Number.isFinite(rightEdge)) toggleCenter = rightEdge - 22;
+    }
     verticalMessage.style.setProperty(
       "--vertical-message-center",
       `${toggleCenter - headerBounds.left}px`
@@ -133,9 +144,27 @@
     if (!details) return;
 
     details.addEventListener("mouseleave", () => {
+      if (details.closest(".shows-details")) return;
       details.open = false;
     });
   });
+
+  // Services page, desktop: the scope of each service stands open in its card (no "Mehr
+  // erfahren" to click); on smaller screens the cards fold again. Styled in main.css.
+  const serviceSections = [...document.querySelectorAll(".services-section:not(.home-services-section)")];
+  if (serviceSections.length) {
+    const wide = window.matchMedia("(min-width: 992px)");
+    const showServiceDetails = () => {
+      serviceSections.forEach((section) => {
+        section.classList.toggle("shows-details", wide.matches);
+        section.querySelectorAll(".service-card-details").forEach((details) => {
+          details.open = wide.matches;
+        });
+      });
+    };
+    showServiceDetails();
+    wide.addEventListener("change", showServiceDetails);
+  }
 
   const createHeroContrastFragment = (text) => {
     const fragment = document.createDocumentFragment();
@@ -442,4 +471,91 @@
 
     renderTrail();
   }
+})();
+
+/* Transparent header: logo, links and buttons turn dark over light surfaces and light over dark
+   ones (html.nav-on-light, styled in main.css). The surface is read at the logo, in the middle of
+   the header: the topmost element there with an opaque background (or a large painted
+   ::before/::after), skipping images and films. The strip above the first section (body padding)
+   uses --nav-top-fill. html.nav-adaptive is set by a tiny inline script in the page head; until
+   this runs, main.css picks the likely colours from the page type (light pages: dark header). */
+(() => {
+  const root = document.documentElement;
+  const nav = document.querySelector(".site-nav");
+  if (!nav || !root.classList.contains("nav-adaptive")) return;
+
+  const rgb = (value) => {
+    const parts = (value || "").match(/[\d.]+/g);
+    if (!parts || parts.length < 3) return null;
+    const [r, g, b, a = 1] = parts.map(Number);
+    return a < 0.5 ? null : [r, g, b];
+  };
+  const media = /^(img|video|canvas|picture|svg|iframe)$/i;
+  const bodyColour = () => rgb(getComputedStyle(document.body).backgroundColor) || [255, 255, 255];
+
+  // The surface colour and the element that paints it.
+  let surface = null;
+  const surfaceAt = (x, y) => {
+    surface = null;
+    for (const element of document.elementsFromPoint(x, y)) {
+      if (element === root || element === document.body) break;
+      if (nav.contains(element) || media.test(element.tagName)) continue;
+      const own = rgb(getComputedStyle(element).backgroundColor);
+      if (own) {
+        surface = element;
+        return own;
+      }
+      for (const pseudo of ["::before", "::after"]) {
+        const style = getComputedStyle(element, pseudo);
+        if (style.content === "none" || style.display === "none") continue;
+        if (parseFloat(style.width) < element.clientWidth * 0.6 || parseFloat(style.height) < 40) continue;
+        const painted = rgb(style.backgroundColor);
+        if (painted) {
+          surface = element;
+          return painted;
+        }
+      }
+    }
+    return bodyColour();
+  };
+
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const box = nav.getBoundingClientRect();
+    const logo = nav.querySelector(".potrait-img-link")?.getBoundingClientRect();
+    const x = logo && logo.width ? logo.left + logo.width / 2 : box.left + 40;
+    const y = box.top + box.height / 2;
+    const strip = parseFloat(getComputedStyle(document.body).paddingTop) || 0;
+    const atTop = window.scrollY + y < strip;
+    const isLight = ([cr, cg, cb]) => (0.2126 * cr + 0.7152 * cg + 0.0722 * cb) / 255 > 0.55;
+    // Where a dark and a light section meet under the header, a veil in one colour would show
+    // as a blurred band over the other – so check just above and just below the header too.
+    const edgeColours = atTop
+      ? []
+      : [surfaceAt(x, box.top + 4), surfaceAt(x, Math.min(window.innerHeight - 1, box.bottom + 14))];
+    const colour = atTop
+      ? rgb(getComputedStyle(document.body).getPropertyValue("--nav-top-fill")) || bodyColour()
+      : surfaceAt(x, y);
+    const [r, g, b] = colour;
+    const light = isLight(colour);
+    const atBoundary = edgeColours.some((edge) => isLight(edge) !== light);
+    // Veil in the colour of the surface underneath, only while content runs under the header.
+    // No veil over the grainy home hero (its film grain runs under the header; a flat veil
+    // would show as a band there), nor at a dark/light boundary.
+    const grainy = !atTop && surface?.querySelector(":scope > .hero-ambient");
+    const scrolled = !grainy && !atBoundary && window.scrollY > Math.max(strip, 1) - box.height / 2;
+    nav.style.setProperty("--nav-veil", scrolled ? `rgb(${r} ${g} ${b})` : `rgb(${r} ${g} ${b} / 0)`);
+    root.classList.toggle("nav-on-light", light);
+    root.classList.toggle("nav-on-dark", !light);
+  };
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(update);
+  };
+
+  update();
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+  window.addEventListener("load", schedule);
+  setTimeout(schedule, 400);
 })();

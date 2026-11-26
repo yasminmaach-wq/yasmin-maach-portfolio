@@ -2,7 +2,8 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
-const files = ['index.html', 'work.html', 'services.html', 'en/work.html'];
+// Since 2026-11-20 only the home pages have the hero sphere (work/services dropped it).
+const files = ['index.html', 'en/index.html'];
 for (const file of files) {
   const html = await readFile(`dist/${file}`, 'utf8');
   for (const [, attributes, source] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
@@ -56,4 +57,4 @@ for (const file of files) {
   assert(!simulate({ fine: false }).events.has('pointermove'), `${file}: no touch tracking`);
   assert.equal(simulate({ reduced: true }).frames.length, 0, `${file}: reduced motion respected`);
 }
-console.log('Hero motion checks passed: 4 pages, both axes, movement limits, pointer exit, touch devices and reduced motion.');
+console.log(`Hero motion checks passed: ${files.length} pages, both axes, movement limits, pointer exit, touch devices and reduced motion.`);

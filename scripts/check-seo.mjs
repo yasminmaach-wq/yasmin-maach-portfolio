@@ -85,7 +85,11 @@ for (const file of files) {
       assert.equal(list.numberOfItems, targets.length, `${file}: project count`);
       list.itemListElement.forEach((item, index) => assert.equal(item.position, index + 1, `${file}: project order`));
       const firstCard = html.match(/<article\b[^>]*class="project-item\b[^"]*"[^>]*>[\s\S]*?<\/article>/)?.[0];
-      assert(firstCard?.includes('id="knack"'), `${file}: Knack is the first project card`);
+      assert(firstCard?.includes('id="cloudline"'), `${file}: Cloudline Suites is the first project card`);
+      const bohemeCard = html.match(/<article\b[^>]*id="boheme"[^>]*>[\s\S]*?<\/article>/)?.[0] || '';
+      assert(bohemeCard.includes('project-item--boheme'), `${file}: Bohème card follows`);
+      const knackCard = html.match(/<article\b[^>]*id="knack"[^>]*>[\s\S]*?<\/article>/)?.[0] || '';
+      assert(knackCard.includes('project-item--knack'), `${file}: Knack card follows`);
       const everyPeakCard = html.match(/<article\b[^>]*id="every-peak"[^>]*>[\s\S]*?<\/article>/)?.[0] || '';
       assert(everyPeakCard.includes('project-item--every-peak-app'), `${file}: isolated EveryPeak app preview styles`);
       assert.equal((everyPeakCard.match(/class="project-phone project-phone--/g) || []).length, 2, `${file}: both EveryPeak phones remain present`);
@@ -105,15 +109,32 @@ for (const file of files) {
       const whiteLaptopSource = everyPeakWebCard.match(/data-src="([^"]+every-peak-laptop-mockup-white\.mp4)"/)?.[1];
       assert(whiteLaptopSource, `${file}: white-background EveryPeak laptop film`);
       await access(path.join(root, new URL(whiteLaptopSource, canonical).pathname));
-      assert(firstCard.includes('<h2>Knack</h2>') && firstCard.includes('2026'), `${file}: Knack title and year`);
-      const preview = firstCard.match(/<video\b[^>]*>/)?.[0] || '';
-      for (const attribute of ['autoplay', 'muted', 'loop', 'playsinline', 'data-reduced-motion-poster']) {
-        assert(new RegExp(`\\b${attribute}\\b`).test(preview), `${file}: preview ${attribute}`);
+      // The film cards (Cloudline Suites first, then Bohème and Knack): silent, lightweight previews.
+      for (const [card, name, film] of [[firstCard, 'Cloudline Suites', 'cloudline'], [bohemeCard, 'Bohème', 'boheme'], [knackCard, 'Knack', 'knack']]) {
+        assert(card.includes(`<h2>${name}</h2>`) && card.includes('2026'), `${file}: ${name} title and year`);
+        const preview = card.match(/<video\b[^>]*>/)?.[0] || '';
+        for (const attribute of ['autoplay', 'muted', 'loop', 'playsinline', 'data-reduced-motion-poster']) {
+          assert(new RegExp(`\\b${attribute}\\b`).test(preview), `${file}: ${name} preview ${attribute}`);
+        }
+        assert(preview.includes('poster=') && preview.includes('preload="none"'), `${file}: ${name} lightweight poster preview`);
+        const previewSource = card.match(new RegExp(`data-src="([^"]+${film}-preview\\.mp4(?:\\?v=[^"]+)?)"`))?.[1];
+        assert(previewSource, `${file}: ${name} preview video source`);
+        await access(path.join(root, new URL(previewSource, canonical).pathname));
+        const poster = preview.match(/poster="([^"]+)"/)?.[1];
+        await access(path.join(root, new URL(poster, canonical).pathname));
       }
-      assert(preview.includes('poster=') && preview.includes('preload="none"'), `${file}: lightweight poster preview`);
-      const previewSource = firstCard.match(/data-src="([^"]+knack-preview\.mp4(?:\?v=[^"]+)?)"/)?.[1];
-      assert(previewSource, `${file}: Knack preview video source`);
-      await access(path.join(root, new URL(previewSource, canonical).pathname));
+    }
+    // Film project pages: playable video, sound only on request, full aspect ratio, film present.
+    for (const [page, id, film, name] of [['project8', 'boheme-video', 'boheme', 'Bohème'], ['project9', 'cloudline-video', 'cloudline', 'Cloudline Suites']]) {
+      if (!new RegExp(`(?:^|/)${page}\\.html$`).test(file)) continue;
+      const video = html.match(new RegExp(`<video\\b[^>]*id="${id}"[^>]*>`))?.[0] || '';
+      assert(/\bcontrols\b/.test(video) && /\bplaysinline\b/.test(video), `${file}: playable ${name} video`);
+      assert(!/\b(?:autoplay|muted)\b/.test(video), `${file}: ${name} sound is visitor-controlled, not automatic`);
+      assert(video.includes('width="1920"') && video.includes('height="1080"'), `${file}: full ${name} video aspect ratio`);
+      const source = html.match(new RegExp(`<source src="([^"]+${film}-project\\.mp4(?:\\?v=[^"]+)?)"`))?.[1];
+      assert(source, `${file}: ${name} film with sound`);
+      await access(path.join(root, new URL(source, canonical).pathname));
+      assert(graph.some(item => item['@type'] === 'CreativeWork' && item.name === name), `${file}: ${name} project data`);
     }
     if (/(?:^|\/)project7\.html$/.test(file)) {
       const video = html.match(/<video\b[^>]*id="knack-video"[^>]*>/)?.[0] || '';

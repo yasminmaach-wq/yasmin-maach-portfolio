@@ -69,14 +69,21 @@
 })();
 
 /* Entrance: a point of light bursts into a 3D particle cloud that spins back into a glowing point
-   in the middle of the screen; the shimmering O
+   in the middle of the screen; the sphere
    is born out of it and glides into its place in "STUDIO". Then the letters, scattered in 3D
    space (depth, rotation, blur), fly together around it with a springy snap. A temporary layer of single letters does the flying, so the real lines (used by
    the height alignment and the scroll morph) never change. Afterwards: re-measure the layout. */
 (() => {
   const wordmark = document.querySelector('.hero-wordmark');
   const root = document.documentElement;
+  // The long intro starts at the top of the page: the browser must not restore an old scroll
+  // position on reload (that would move the sphere away from the light, see holdScroll below).
+  if (root.classList.contains('js-intro')) {
+    try { history.scrollRestoration = 'manual'; } catch (error) { /* not supported: fine */ }
+  }
+  let releaseScroll = null;
   const finish = () => {
+    releaseScroll?.();
     wordmark?.classList.remove('is-entering');
     wordmark?.classList.add('is-entered');
     root.classList.remove('js-entrance', 'js-intro', 'hero-ui-pending', 'hero-swirling');
@@ -341,6 +348,119 @@
     requestAnimationFrame(frame);
   };
 
+  /* Repeat visits (short entrance): the letters condense out of light dust, like the headlines
+     of the subpages. First landing (with the long intro): the letters fly in as before. */
+  const DUST = 1300; // ms
+  // Returns an animation-like object (finished / pause / play / cancel), so the entrance can
+  // wait for it, and the video hold can pause it like the other animations.
+  const dustIn = (layer, host, delay) => {
+    const PAD_X = 260;
+    const PAD_Y = 160;
+    const STEP = 3;
+    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    const width = Math.ceil(host.width + PAD_X * 2);
+    const height = Math.ceil(host.height + PAD_Y * 2);
+    const canvas = document.createElement('canvas');
+    canvas.className = 'hero-wordmark__dust';
+    canvas.style.cssText = `position:absolute;left:${-PAD_X}px;top:${-PAD_Y}px;width:${width}px;height:${height}px;pointer-events:none;`;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    layer.append(canvas);
+    const context = canvas.getContext('2d');
+
+    // The letters, drawn at their real positions (crisp copy + source of the dust).
+    const letters = document.createElement('canvas');
+    letters.width = canvas.width;
+    letters.height = canvas.height;
+    const ink = letters.getContext('2d', { willReadFrequently: true });
+    ink.scale(ratio, ratio);
+    ink.fillStyle = '#fff';
+    ink.textBaseline = 'alphabetic';
+    lines.forEach((line) => {
+      const node = line.firstChild;
+      if (!node || node.nodeType !== Node.TEXT_NODE) return;
+      const style = getComputedStyle(line);
+      ink.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const ascent = ink.measureText('H').fontBoundingBoxAscent;
+      [...node.textContent].forEach((character, index) => {
+        if (!character.trim()) return;
+        const range = document.createRange();
+        range.setStart(node, index);
+        range.setEnd(node, index + 1);
+        const box = range.getBoundingClientRect();
+        ink.fillText(character, box.left - host.left + PAD_X, box.top - host.top + PAD_Y + ascent);
+      });
+    });
+    const data = ink.getImageData(0, 0, letters.width, letters.height).data;
+    const points = [];
+    for (let y = STEP / 2; y < height; y += STEP) {
+      for (let x = STEP / 2; x < width; x += STEP) {
+        // Clamped to the image (rounding can land one row past its edge – a pixel that does not
+        // exist must not count as "letter", or a row of dust appears along the bottom edge).
+        const py = Math.min(letters.height - 1, Math.round(y * ratio));
+        const px = Math.min(letters.width - 1, Math.round(x * ratio));
+        if (!(data[(py * letters.width + px) * 4 + 3] >= 128)) continue;
+        const angle = Math.random() * Math.PI * 2;
+        const distance = 60 + Math.random() ** 0.7 * 240;
+        points.push({
+          hx: x, hy: y,
+          sx: x + Math.cos(angle) * distance * 1.0,
+          sy: y + Math.sin(angle) * distance * 0.55,
+          delay: (x / width) * 300 + Math.random() * 240,
+          a: Math.random() < 0.15 ? 1 : 0.4 + Math.random() * 0.5,
+        });
+      }
+    }
+
+    let elapsed = -delay;
+    let last = null;
+    let playing = true;
+    let stopped = false;
+    let done;
+    const finished = new Promise((resolve) => { done = resolve; });
+    const ease = (t) => 1 - (1 - t) ** 3;
+    const frame = (now) => {
+      if (stopped) return;
+      if (playing && last !== null) elapsed += Math.min(100, now - last);
+      last = now;
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      if (elapsed > 0) {
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+        context.fillStyle = '#fff';
+        for (let i = 0; i < points.length; i += 2) {
+          const p = points[i];
+          const t = Math.min(1, Math.max(0, (elapsed - p.delay) / (DUST - 560)));
+          if (t <= 0) continue;
+          const e = ease(t);
+          context.globalAlpha = p.a * Math.min(1, t * 1.6) * (0.15 + 0.85 * e * e);
+          const size = 1.3 + (1 - e) * 0.6;
+          context.fillRect(p.sx + (p.hx - p.sx) * e - size / 2, p.sy + (p.hy - p.sy) * e - size / 2, size, size);
+        }
+        // The crisp letters fade in as the dust arrives.
+        const crisp = Math.min(1, Math.max(0, (elapsed - (DUST - 300)) / 300));
+        if (crisp > 0) {
+          context.setTransform(1, 0, 0, 1, 0, 0);
+          context.globalAlpha = crisp;
+          context.drawImage(letters, 0, 0);
+        }
+        context.globalAlpha = 1;
+      }
+      if (elapsed >= DUST + 40) {
+        done();
+        return; // the last frame (crisp letters) stays until the hand-over
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    return {
+      finished,
+      pause: () => { playing = false; },
+      play: () => { playing = true; },
+      cancel: () => { stopped = true; },
+    };
+  };
+
   const fly = () => {
     const host = wordmark.getBoundingClientRect();
     const layer = document.createElement('div');
@@ -348,7 +468,9 @@
     layer.setAttribute('aria-hidden', 'true');
 
     const letters = [];
-    lines.forEach((line) => {
+    // Dust for the short entrance, the letter fly-in after the long intro.
+    const useDust = !(Boolean(orb) && root.classList.contains('js-intro'));
+    if (!useDust) lines.forEach((line) => {
       const node = line.firstChild;
       const style = getComputedStyle(line);
       [...node.textContent].forEach((character, index) => {
@@ -370,6 +492,7 @@
     wordmark.classList.add('is-entering');
 
     const animations = [];
+    const alsoHeld = []; // paused by the video hold too, but the entrance does not wait for them
 
     // Full intro (once per visit): light → particles → glowing point, the O is born from it and
     // glides into its place in "STUDIO"; only then do the letters fly in.
@@ -380,23 +503,57 @@
     let lettersFrom = 120;
     if (intro) {
       try { sessionStorage.setItem(SEEN, '1'); } catch (error) { /* storage blocked: fine */ }
-      const box = orb.getBoundingClientRect();
-      const midX = window.innerWidth / 2;
-      const midY = window.innerHeight / 2;
+      // Hold the page still while the intro runs: the light sits fixed in the window, the sphere
+      // in the page – any scroll (a trackpad flick, a restored scroll position) would set the
+      // sphere off the light. Released when the entrance has finished (or after 13 s at most).
+      window.scrollTo(0, 0);
+      window.maachLenis?.scrollTo?.(0, { immediate: true, force: true });
+      root.classList.add('intro-scroll-lock'); // smooth-scroll.js keeps Lenis stopped meanwhile
+      window.maachLenis?.stop?.();
+      const block = (event) => event.preventDefault();
+      const SCROLL_KEYS = [' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'];
+      const blockKeys = (event) => { if (SCROLL_KEYS.includes(event.key)) event.preventDefault(); };
+      window.addEventListener('wheel', block, { passive: false });
+      window.addEventListener('touchmove', block, { passive: false });
+      window.addEventListener('keydown', blockKeys);
+      const safety = setTimeout(() => releaseScroll?.(), 13000);
+      releaseScroll = () => {
+        releaseScroll = null;
+        clearTimeout(safety);
+        window.removeEventListener('wheel', block);
+        window.removeEventListener('touchmove', block);
+        window.removeEventListener('keydown', blockKeys);
+        root.classList.remove('intro-scroll-lock');
+        if (!document.body.classList.contains('menu-open')) window.maachLenis?.start?.();
+      };
       // The visible O is the canvas inside the span (slightly offset). The span scales and
       // turns around its top-left corner (the same origin hero-morph.js uses), so place the
       // canvas centre on the screen centre for each scale and angle.
       orb.style.transformOrigin = '0 0';
-      const body = (orb.querySelector('canvas') || orb).getBoundingClientRect();
-      const sx = box.left;
-      const sy = box.top;
-      const bx = body.left + body.width / 2 - sx;
-      const by = body.top + body.height / 2 - sy;
-      const toMiddle = (k, degrees) => {
+      const orbCanvas = orb.querySelector('canvas');
+      // Where the O and the light are – measured without the animation's own transform (offsets
+      // ignore transforms; the line's box includes the wordmark's height alignment).
+      const measureOrb = () => {
+        const line = orb.offsetParent || orb.parentElement;
+        const lineBox = line.getBoundingClientRect();
+        const width = orbCanvas ? orbCanvas.offsetWidth : orb.offsetWidth;
+        return {
+          // Centre of the screen as the light sees it (the fixed cover spans the viewport without
+          // a scrollbar, so clientWidth – innerWidth would be off by half the scrollbar).
+          midX: document.documentElement.clientWidth / 2,
+          midY: document.documentElement.clientHeight / 2,
+          sx: lineBox.left + line.clientLeft + orb.offsetLeft,
+          sy: lineBox.top + line.clientTop + orb.offsetTop,
+          bx: orbCanvas ? orbCanvas.offsetLeft + width / 2 : width / 2,
+          by: orbCanvas ? orbCanvas.offsetTop + orbCanvas.offsetHeight / 2 : orb.offsetHeight / 2,
+          width,
+        };
+      };
+      const toMiddle = (place, k, degrees) => {
         const r = (degrees * Math.PI) / 180;
-        const ox = k * (bx * Math.cos(r) - by * Math.sin(r));
-        const oy = k * (bx * Math.sin(r) + by * Math.cos(r));
-        return `${midX - sx - ox}px ${midY - sy - oy}px`;
+        const ox = k * (place.bx * Math.cos(r) - place.by * Math.sin(r));
+        const oy = k * (place.bx * Math.sin(r) + place.by * Math.cos(r));
+        return `${place.midX - place.sx - ox}px ${place.midY - place.sy - oy}px`;
       };
 
       // On an all-black screen the particle intro runs and condenses into the glowing point.
@@ -418,13 +575,13 @@
         // Keep the light until it has burst, then remove the cover.
         setTimeout(() => cover.remove(), 1200);
       });
-      // The story in one quiet line: scattered light = many ideas, the O = one clear product.
+      // The story in one quiet line: scattered light = many ideas, condensing into the full stop.
       const english = (document.documentElement.lang || '').startsWith('en');
       const caption = document.createElement('p');
       caption.className = 'hero-intro__caption';
       const story = english
-        ? ['From many ideas …', '… comes one clear product.']
-        : ['Aus vielen Ideen …', '… wird ein klares Produkt.'];
+        ? ['Many ideas …', '… brought to a point.']
+        : ['Viele Ideen …', '… auf den Punkt bringen.'];
       const captionLines = story.map((text) => {
         const line = document.createElement('span');
         line.textContent = text;
@@ -434,61 +591,92 @@
       cover.append(caption);
       animations.push(captionLines[0].animate(
         [
-          { opacity: 0, transform: 'translateY(8px)' },
+          { opacity: 0, transform: 'translateY(8px)', easing: 'ease-out' },
           { opacity: 1, transform: 'translateY(0)', offset: 0.2 },
-          { opacity: 1, transform: 'translateY(0)', offset: 0.8 },
+          { opacity: 1, transform: 'translateY(0)', offset: 0.8, easing: 'ease-in' },
           { opacity: 0, transform: 'translateY(-6px)' },
         ],
-        { duration: lead + 50, delay: 150, easing: 'ease-in-out', fill: 'both' },
+        { duration: lead - 700, delay: 150, fill: 'both' }, // gone by lead − 0.55 s
       ));
       animations.push(captionLines[1].animate(
         [
-          { opacity: 0, transform: 'translateY(8px)' },
-          { opacity: 1, transform: 'translateY(0)', offset: 0.25 },
-          { opacity: 1, transform: 'translateY(0)', offset: 0.8 },
+          { opacity: 0, transform: 'translateY(8px)', easing: 'ease-out' },
+          { opacity: 1, transform: 'translateY(0)', offset: 0.13 },
+          { opacity: 1, transform: 'translateY(0)', offset: 0.85, easing: 'ease-in' },
           { opacity: 0, transform: 'translateY(-6px)' },
         ],
-        { duration: 2000, delay: lead + 200, easing: 'ease-in-out', fill: 'both' },
+        // Already there while the particles condense into the point (fully visible just as the
+        // light flares up), and it stays while the sphere is in the middle.
+        { duration: 2450, delay: lead - 300, fill: 'both' }, // fully there ~0.25 s later than before
       ));
 
       animations.push(spark.animate(
         [
-          // Flares up where the particles collapse, glows, then bursts as the O is born.
-          { opacity: 0, scale: '0.2' },
-          { opacity: 1, scale: '1.25', offset: 0.08 },
-          { opacity: 1, scale: '1', offset: 0.2 },
-          { opacity: 1, scale: '0.92', offset: 0.5 },
-          { opacity: 1, scale: '1.05', offset: 0.68 },
-          { opacity: 0, scale: '3.2' },
+          // Flares up where the particles collapse and glows; then, exactly while the sphere
+          // fades in at the same spot and size, the light fades out in place – a clean
+          // cross-fade with nothing shifting.
+          { opacity: 0, scale: '0.3' },
+          { opacity: 1, scale: '1.06', offset: 0.1, easing: 'ease-out' },
+          { opacity: 1, scale: '1', offset: 0.24 },
+          { opacity: 1, scale: '1', offset: 0.407, easing: 'ease-in-out' }, // = when the sphere starts
+          { opacity: 0, scale: '1.04', offset: 0.92 },                        // = when the sphere is complete
+          { opacity: 0, scale: '1.04' },
         ],
-        { duration: 1150, delay: lead - 150, fill: 'both' },
+        { duration: 1350, delay: lead - 150, fill: 'both' },
       ));
 
-      // The O is born out of the light: bright and tiny first, then its own colours.
-      const orbStart = lead + 400; // the O is born quickly out of the light
-      const orbDuration = 1500;
-      animations.push(orb.animate(
-        [
+      // The sphere is born out of the light: it starts as big as the light's bright core and
+      // fades in while the light fades out – a cross-fade instead of a jump.
+      // The sphere in the middle is exactly as big as the bright point of light (its core and
+      // inner glow); untransformed size, because the light's own animation scales it.
+      const orbFrames = (place) => {
+        const sparkSize = spark.offsetWidth * 0.55;
+        const centreScale = Math.min(3, Math.max(0.3, sparkSize / Math.max(1, place.width * 0.9)));
+        const startScale = centreScale * 0.9;
+        return [
           // Birth (sampled so the O stays centred on the light while it grows and turns).
           ...Array.from({ length: 13 }, (_, n) => {
             const u = n / 12;
             const p = 1 - (1 - u) ** 3; // ease-out
-            const k = 0.12 + (1.3 - 0.12) * p;
+            const k = startScale + (centreScale - startScale) * p;
             const angle = -160 + 120 * p;
             return {
-              offset: 0.35 * u,
-              translate: toMiddle(k, angle),
+              offset: 0.3 * u,
+              translate: toMiddle(place, k, angle),
               scale: String(k),
               rotate: `${angle}deg`,
-              opacity: Math.min(1, p * 1.6),
-              filter: `brightness(${1 + 3 * (1 - p)}) blur(${6 * (1 - p)}px)`,
+              opacity: Math.min(1, p * 1.15),
+              filter: `blur(${3 * (1 - p)}px)`,
             };
           }),
-          { translate: toMiddle(1.3, -25), scale: '1.3', rotate: '-25deg', opacity: 1, filter: 'brightness(1) blur(0px)', offset: 0.45, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' },
-          { translate: '0px 0px', scale: '1', rotate: '0deg', opacity: 1, filter: 'brightness(1) blur(0px)' },
-        ],
+          { translate: toMiddle(place, centreScale, -25), scale: String(centreScale), rotate: '-25deg', opacity: 1, filter: 'blur(0px)', offset: 0.62, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' },
+          { translate: '0px 0px', scale: '1', rotate: '0deg', opacity: 1, filter: 'blur(0px)' },
+        ];
+      };
+      const orbStart = lead + 400; // the O is born quickly out of the light
+      const orbDuration = 2300; // birth 30 %, a longer stay in the middle, then into its place
+      let placed = measureOrb();
+      const orbAnimation = orb.animate(
+        orbFrames(placed),
         { duration: orbDuration, delay: orbStart, fill: 'both' }, // easing per segment
-      ));
+      );
+      animations.push(orbAnimation);
+      // The wordmark can still move after this start: its height alignment, a late font, the
+      // film or a scrollbar that comes or goes. So the O follows its own place on every frame –
+      // it is always born exactly out of the light and glides into the right spot.
+      let following = true;
+      const stopFollowing = () => { following = false; };
+      orbAnimation.finished.then(stopFollowing, stopFollowing);
+      const follow = () => {
+        if (!following) return;
+        const now = measureOrb();
+        if (Object.keys(now).some((key) => Math.abs(now[key] - placed[key]) > 0.25)) {
+          placed = now;
+          orbAnimation.effect.setKeyframes(orbFrames(placed));
+        }
+        requestAnimationFrame(follow);
+      };
+      requestAnimationFrame(follow);
       lettersFrom = orbStart + orbDuration - 250;
 
       // The O is drawn from a video: if it has no picture yet shortly before the O is born,
@@ -497,7 +685,7 @@
       if (video) {
         setTimeout(() => {
           if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) return;
-          const held = [...animations, fade];
+          const held = [...animations, ...alsoHeld, fade];
           held.forEach((animation) => animation.pause());
           const ready = new Promise((resolve) => video.addEventListener('loadeddata', resolve, { once: true }));
           Promise.race([ready, new Promise((resolve) => setTimeout(resolve, 4000))])
@@ -507,7 +695,9 @@
       }
     }
 
-    // 2. The letters fly together around the O.
+    // 2. The letters: out of light dust (repeat visits) or flying together around the sphere (intro).
+    const lettersSpan = useDust ? DUST - 700 : letters.length * 60; // how long the letters take to arrive
+    if (useDust) animations.push(dustIn(layer, host, lettersFrom));
     letters.forEach((span, index) => {
       const delay = lettersFrom + index * 60;
       const from = `translate3d(${random(-700, 700)}px, ${random(-420, 420)}px, ${random(-1800, -500)}px) ` +
@@ -516,15 +706,17 @@
         [{ transform: from }, { transform: 'translate3d(0, 0, 0)' }],
         { duration: 1350, delay, easing: SPRING, fill: 'both' },
       ));
+      // Fade only – no blur: a blur on the big letters turning in 3D has to be redrawn on every
+      // frame and made the heading hang while it was still small and far away.
       animations.push(span.animate(
-        [{ opacity: 0, filter: 'blur(12px)' }, { opacity: 1, filter: 'blur(0px)' }],
+        [{ opacity: 0 }, { opacity: 1 }],
         { duration: 900, delay, easing: SOFT, fill: 'both' },
       ));
     });
 
     // Short entrance: the O flies in out of the depth after the letters.
     if (orb && !intro) {
-      const delay = 120 + letters.length * 60 + 450;
+      const delay = 120 + lettersSpan + 450;
       animations.push(orb.animate(
         [{ scale: '3.4', rotate: '-220deg', translate: '0 -60px' }, { scale: '1', rotate: '0deg', translate: '0 0' }],
         { duration: 1200, delay, easing: SPRING, fill: 'both' },
@@ -535,16 +727,35 @@
       ));
     }
 
-    // After the intro: subtitle, vertical message and the navigation buttons fade in one after another
-    // while the last letters settle.
+    // "Schön, dass du hier bist." comes last: only once the whole entrance has finished – the name
+    // stands (and after the intro the subtitle and the navigation are in) – and a short pause
+    // later it fades in. It waits for the real end of the entrance, not for a fixed time, so it
+    // can never show while the headline is still forming. Hidden until then by main.css
+    // (html.js-entrance) and, as that class goes with the end of the entrance, by an inline style.
+    const message = document.querySelector('body.home-page > header .vertical-message');
+    if (message) {
+      message.style.opacity = '0';
+      window.addEventListener('maach:wordmark-entered', () => {
+        const greeting = message.animate(
+          [{ opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)' }],
+          { duration: 900, delay: 350, easing: SOFT, fill: 'both' },
+        );
+        message.style.removeProperty('opacity');
+        greeting.finished.then(() => greeting.cancel(), () => {});
+      }, { once: true });
+    }
+
+    // After the intro: subtitle and the navigation buttons fade in one after another while the
+    // last letters settle.
     if (intro) {
       const reveal = [
         document.querySelector('body.home-page > header .hero-signature'),
-        document.querySelector('body.home-page > header .vertical-message'),
+        // On desktop the menu items stand in the header (main.css); on mobile it is collapsed.
+        document.querySelector('.site-nav .site-nav-menu'),
         document.querySelector('.site-nav .nav-cta'),
         document.querySelector('.site-nav .site-nav-toggle'),
       ].filter(Boolean);
-      const start = lettersFrom + letters.length * 60 + 500;
+      const start = lettersFrom + lettersSpan + 500;
       const shown = reveal.map((element, index) => element.animate(
         [{ opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)' }],
         { duration: 900, delay: start + index * 200, easing: SOFT, fill: 'both' },
@@ -559,18 +770,8 @@
     handOver(layer, animations);
   };
 
-  // Power saving: skip the long intro on a low, discharging battery (where the browser tells;
-  // Safari does not – there the particle count adapts to the frame rate instead).
-  const checkBattery = () => {
-    if (!root.classList.contains('js-intro') || !navigator.getBattery) return Promise.resolve();
-    const timeout = new Promise((resolve) => setTimeout(resolve, 300));
-    return Promise.race([navigator.getBattery().then((battery) => {
-      if (!battery.charging && battery.level <= 0.2) root.classList.remove('js-intro');
-    }), timeout]).catch(() => {});
-  };
-
-  // Wait for the font and the height alignment, then start.
+  // The long intro runs regardless of the battery (on request; the particle count adapts to the
+  // frame rate instead). Wait for the font and the height alignment, then start.
   (document.fonts?.ready || Promise.resolve())
-    .then(checkBattery)
     .then(() => setTimeout(fly, 150));
 })();

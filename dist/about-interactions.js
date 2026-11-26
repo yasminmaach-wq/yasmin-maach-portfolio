@@ -5,25 +5,9 @@
   const portraitLink = document.querySelector(".about-portrait-link");
   const scrollCue = document.querySelector(".about-scroll-link");
   const portraitFrame = document.querySelector(".about-hero .introduction-container.portrait-only");
-  const breadcrumb = document.querySelector(".about-hero .page-breadcrumb");
   const desktopLayout = window.matchMedia("(min-width: 992px)");
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-  const alignPortraitWithBreadcrumb = () => {
-    if (!hero || !portraitFrame || !breadcrumb) {
-      return;
-    }
-
-    if (!desktopLayout.matches) {
-      portraitFrame.style.removeProperty("--about-portrait-top");
-      return;
-    }
-
-    const heroTop = hero.getBoundingClientRect().top;
-    const breadcrumbTop = breadcrumb.getBoundingClientRect().top;
-    portraitFrame.style.setProperty("--about-portrait-top", `${(breadcrumbTop - heroTop).toFixed(2)}px`);
-  };
 
   const alignPortraitWithScrollCue = () => {
     if (!portraitFrame || !scrollCue) {
@@ -41,9 +25,7 @@
     portraitFrame.style.setProperty("--about-portrait-inline-shift", `${shift.toFixed(2)}px`);
   };
 
-  alignPortraitWithBreadcrumb();
   alignPortraitWithScrollCue();
-  window.addEventListener("resize", alignPortraitWithBreadcrumb, { passive: true });
   window.addEventListener("resize", alignPortraitWithScrollCue, { passive: true });
 
   scrollCue?.addEventListener("click", (event) => {
