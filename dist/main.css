@@ -2055,6 +2055,12 @@ body > header.row.g-3 .vertical-message {
   color: #000;
 }
 
+/* The middle dot "·" between the subtitle terms: centred on the capital height. */
+.hero-contrast-char--mid {
+  display: inline-block;
+  transform: translateY(0.155em);
+}
+
 .services-section.home-services-section {
   position: relative;
   isolation: auto;
@@ -2230,9 +2236,17 @@ body > header.row.g-3 .hero-signature p {
   }
 
   .hero-signature .hero-subtitle {
-    min-height: 5em;
+    min-height: 3.6em; /* three lines (line-height 1.2), exactly the space language.js keeps: no jump on load */
     font-size: clamp(1.12rem, 5.4vw, 1.45rem);
     white-space: normal;
+    /* plain line filling (no balancing): the lines break the same while the text scrambles and
+       once it stands – balancing put "UI/UX · Web Design · Branding" on three lines in Safari */
+    text-wrap: wrap;
+  }
+
+  /* a word never breaks between its letters (they are single boxes while the text scrambles) */
+  .hero-signature .hero-subtitle .hero-contrast-word {
+    white-space: nowrap;
   }
 }
 
@@ -2298,6 +2312,7 @@ header button {
 }
 
 .home-page .about-me-content {
+  margin-top: 0;
   padding-bottom: clamp(88px, 10vw, 140px);
 }
 
@@ -2444,6 +2459,11 @@ p {
 
 /* Projects */
 
+/* Page sections meet directly; grid gutters must not expose the white body between them. */
+.home-page .projects-content {
+  margin-block: 0;
+}
+
 .projects-content {
   padding: 25px;
   margin-bottom: 40px;
@@ -2535,7 +2555,8 @@ p {
   text-decoration: none;
 }
 
-.home-projects-more svg {
+.home-projects-more__arrow {
+  display: inline-block;
   flex: 0 0 auto;
   transition: transform 0.2s ease;
 }
@@ -2547,8 +2568,8 @@ p {
   text-underline-offset: 5px;
 }
 
-.home-projects-more:hover svg,
-.home-projects-more:focus-visible svg {
+.home-projects-more:hover .home-projects-more__arrow,
+.home-projects-more:focus-visible .home-projects-more__arrow {
   transform: translateX(4px);
 }
 
@@ -2560,9 +2581,9 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-projects-more svg,
-  .home-projects-more:hover svg,
-  .home-projects-more:focus-visible svg {
+  .home-projects-more__arrow,
+  .home-projects-more:hover .home-projects-more__arrow,
+  .home-projects-more:focus-visible .home-projects-more__arrow {
     transition: none;
     transform: none;
   }
@@ -3231,6 +3252,8 @@ div .skills-section {
 
 .skill-column-container {
   background-color: #000;
+  /* black to the window edges, like the other full-width bands (not the light page grey) */
+  box-shadow: 0 0 0 100vmax #000;
   color: #fff;
 }
 
@@ -3257,9 +3280,9 @@ div .skills-section {
 
 .resume-intro-section > .resume-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 0.8fr);
-  align-items: center;
-  gap: clamp(32px, 6vw, 96px);
+  grid-template-columns: minmax(0, 1fr); /* text on top, the client voices side by side below */
+  align-items: start;
+  gap: clamp(32px, 4vw, 56px);
   width: 100%;
   max-width: none;
   margin: 0;
@@ -3315,6 +3338,53 @@ div .skills-section {
   line-height: 1.55;
 }
 
+/* German résumé: the intro text a comfortable line length, the two client voices side by
+   side below it, equally tall (same look as on the English page). */
+.resume-intro-section .resume-copy {
+  max-width: 860px;
+}
+
+.resume-intro-section .resume-quotes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.resume-intro-section .resume-quotes .resume-quote {
+  align-self: stretch;
+}
+
+@media (max-width: 767.98px) {
+  .resume-intro-section .resume-quotes {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Two client voices (stacked by default). */
+.resume-quotes {
+  display: grid;
+  gap: clamp(16px, 2vw, 24px);
+  align-self: center;
+  min-width: 0;
+}
+
+/* English résumé: the two client voices side by side below the introduction. */
+.resume-quotes--row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  max-width: 1080px;
+  margin: clamp(32px, 4vw, 56px) auto clamp(32px, 4vw, 56px) max(0px, calc((100% - 1080px) / 2));
+}
+
+.resume-quotes--row .resume-quote {
+  align-self: stretch;
+}
+
+@media (max-width: 767.98px) {
+  .resume-quotes--row {
+    grid-template-columns: 1fr;
+  }
+}
+
 .resume-quote {
   align-self: center;
   width: 100%;
@@ -3358,7 +3428,7 @@ div .skills-section {
   color: #1f2226;
   content: "“";
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 4rem;
+  font-size: 3.2rem;
   font-weight: 400;
   line-height: 0.35;
 }
@@ -6837,6 +6907,7 @@ body.case-page .case-editorial-hero {
   background-color: #000;
   color: #fff;
   box-shadow: 0 0 0 100vmax #000;
+  border-top: 0;
 }
 
 .process-step {
@@ -7538,6 +7609,8 @@ body.case-page .case-editorial-hero h1 span {
 /* Standalone project details: a focused media-and-story layout. */
 .project-detail-page {
   margin: 0;
+  width: auto;
+  max-width: none; /* full window width (the general body limit of 1200 px left a dark strip on wide screens) */
   padding-top: 0;
   /* No frame: the white 1 px page border (hidden on pages with the navigation) showed as a
      thin white line along the top and right edge of the dark project pages. */
@@ -7557,7 +7630,7 @@ body.case-page .case-editorial-hero h1 span {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: minmax(0, 61%) minmax(360px, 39%);
+  grid-template-columns: minmax(0, 58%) minmax(400px, 42%);
   background: #11110f;
 }
 
@@ -7678,6 +7751,12 @@ body:has(.project-detail-back:hover) .site-cursor {
   opacity: 0;
 }
 
+/* No red focus ring around the close button (its focus state is the black circle above). */
+.project-detail-back:focus,
+.project-detail-back:focus-visible {
+  outline: none;
+}
+
 .project-detail-next:hover {
   color: #fff;
 }
@@ -7718,7 +7797,7 @@ body:has(.project-detail-back:hover) .site-cursor {
   margin: 0;
   color: #fff;
   font-family: "Manrope", sans-serif;
-  font-size: clamp(2.4rem, 4.4vw, 4.9rem);
+  font-size: clamp(1.85rem, 3.1vw, 3.4rem);
   font-weight: 400;
   line-height: 1;
   letter-spacing: .075em;
@@ -7734,7 +7813,7 @@ body:has(.project-detail-back:hover) .site-cursor {
 }
 
 .project-detail-description {
-  max-width: 34rem;
+  max-width: 36rem;
   margin: .75rem 0 0;
   color: rgb(255 255 255 / .62);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -7804,6 +7883,21 @@ body:has(.project-detail-back:hover) .site-cursor {
 
 .project-detail-next:first-child {
   color: rgb(255 255 255 / .6);
+}
+
+/* "← Previous project" and "Next project →" each stay on one line; where both do not fit
+   side by side, "Next project" moves to its own line, on the right. */
+.project-detail-links {
+  flex-wrap: wrap;
+  row-gap: .75rem;
+}
+
+.project-detail-next {
+  white-space: nowrap;
+}
+
+.project-detail-next:last-child {
+  margin-left: auto;
 }
 
 /* Project copy is intentionally high-contrast throughout. */
@@ -8138,7 +8232,7 @@ body:has(.project-detail--knack video:hover) .site-cursor {
 @media (max-width: 900px) {
   .project-detail--knack .project-detail-media {
     height: auto;
-    padding: 18px;
+    padding: 0; /* the film edge to edge: no white frame round it */
   }
 
   .project-detail--knack .project-detail-media video {
@@ -8148,7 +8242,7 @@ body:has(.project-detail--knack video:hover) .site-cursor {
 
 /* Bohème and Cloudline Suites: like Knack – their films show laptop and phone on white (the dark
    ground of the original mockups was replaced), so the video area is white too. */
-:is(.project-detail--boheme, .project-detail--cloudline) .project-detail-media {
+:is(.project-detail--boheme, .project-detail--cloudline, .project-detail--wabenwerk, .project-detail--pfeil-toepferei, .project-detail--oriel, .project-detail--running, .project-detail--melissa) .project-detail-media {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -8160,8 +8254,8 @@ body:has(.project-detail--knack video:hover) .site-cursor {
   background: #fff;
 }
 
-:is(.project-detail--boheme, .project-detail--cloudline) .project-detail-media video,
-:is(.project-detail--boheme, .project-detail--cloudline):hover .project-detail-media video {
+:is(.project-detail--boheme, .project-detail--cloudline, .project-detail--wabenwerk, .project-detail--pfeil-toepferei, .project-detail--oriel, .project-detail--running, .project-detail--melissa) .project-detail-media video,
+:is(.project-detail--boheme, .project-detail--cloudline, .project-detail--wabenwerk, .project-detail--pfeil-toepferei, .project-detail--oriel, .project-detail--running, .project-detail--melissa):hover .project-detail-media video {
   width: 100%;
   height: auto;
   max-height: calc(100svh - 80px);
@@ -8171,17 +8265,17 @@ body:has(.project-detail--knack video:hover) .site-cursor {
   cursor: auto !important;
 }
 
-body:has(:is(.project-detail--boheme, .project-detail--cloudline) video:hover) .site-cursor {
+body:has(:is(.project-detail--boheme, .project-detail--cloudline, .project-detail--wabenwerk, .project-detail--pfeil-toepferei, .project-detail--oriel, .project-detail--running, .project-detail--melissa) video:hover) .site-cursor {
   opacity: 0;
 }
 
 @media (max-width: 900px) {
-  :is(.project-detail--boheme, .project-detail--cloudline) .project-detail-media {
+  :is(.project-detail--boheme, .project-detail--cloudline, .project-detail--wabenwerk, .project-detail--pfeil-toepferei, .project-detail--oriel, .project-detail--running, .project-detail--melissa) .project-detail-media {
     height: auto;
-    padding: 18px;
+    padding: 0; /* the film edge to edge: no white frame round it */
   }
 
-  :is(.project-detail--boheme, .project-detail--cloudline) .project-detail-media video {
+  :is(.project-detail--boheme, .project-detail--cloudline, .project-detail--wabenwerk, .project-detail--pfeil-toepferei, .project-detail--oriel, .project-detail--running, .project-detail--melissa) .project-detail-media video {
     max-height: 70svh;
   }
 }
@@ -8579,6 +8673,12 @@ html.js-entrance .hero-wordmark:not(.is-entered) .hero-wordmark__o {
   opacity: 0;
 }
 
+/* The hand-over from the flying letters to the real ones happens in one frame (no colour fade). */
+.hero-wordmark.is-handing-over .hero-wordmark__line,
+.hero-wordmark.is-handing-over .hero-wordmark__o {
+  transition: none !important;
+}
+
 /* Entrance layer (hero-wordmark.js): single letters flying together in 3D. */
 .hero-wordmark__fly {
   position: absolute;
@@ -8776,7 +8876,7 @@ html.js-entrance .hero-wordmark.is-entering .hero-wordmark__o {
   vertical-align: baseline;
   /* Shielded from general rules for spans in headings (e.g. on the contact page): it takes the
      size and colour of the text it ends. */
-  margin: 0 0 0 0.06em !important;
+  margin: 0 0 0 max(0.14em, 6px) !important;
   padding: 0 !important;
   font-size: inherit !important;
   letter-spacing: normal !important;
@@ -9120,8 +9220,12 @@ h1 span:not(.visually-hidden):not(.brand-dot) {
   transition: text-decoration-color 0.3s ease;
 }
 
-:is(body.home-page .home-project-gallery, body.work-page main) .project-item:first-child .project-content h2 {
-  font-size: clamp(26px, 2.8vw, 42px);
+/* The first (large) project card has a larger title – on wider screens only; on phones all the
+   cards are the same size, so all the titles are too. */
+@media (min-width: 768px) {
+  :is(body.home-page .home-project-gallery, body.work-page main) .project-item:first-child .project-content h2 {
+    font-size: clamp(26px, 2.8vw, 42px);
+  }
 }
 
 :is(body.home-page .home-project-gallery, body.work-page main) .project-item:hover .project-content h2 {
@@ -9184,7 +9288,7 @@ h1 span:not(.visually-hidden):not(.brand-dot) {
 
 /* EveryPeak had its own spacing and rule above the text – now the same as every project. */
 .project-detail-page .project-detail--peak .project-detail-description {
-  max-width: 34rem;
+  max-width: 36rem;
   margin-top: .75rem;
   padding-top: 0;
   border-top: 0;
@@ -9555,6 +9659,16 @@ html.nav-adaptive body.home-page > header .hero-ambient {
   }
 }
 
+/* "Projekte mit Wirkung." and "Mein beruflicher Weg." stand on one line where there is room
+   (desktop and tablet); on phones they wrap as before. */
+@media (min-width: 768px) {
+  .work-header .hero-text h1,
+  .about-hero .career-image-title {
+    max-width: none;
+    white-space: nowrap;
+  }
+}
+
 /* About, desktop: the portrait (its points fade out into the black at every edge) stands large on
    the right – from just below the navigation down behind the key figures, which stay on top. */
 @media (min-width: 992px) {
@@ -9651,67 +9765,51 @@ html.nav-adaptive body.home-page > header .hero-ambient {
   mask-composite: intersect;
 }
 
-/* About portrait colour cursor (portrait-lens.js): the cursor keeps its usual size (the 44 px disc
-   over links) and shows the colour photo inside – no magnification, no glass, no rim: a soft disc
-   that melts into the point picture. The colour photo is lit like the point picture (dark towards
-   every edge), so nowhere a hard edge shows. The white cursor disc, the hover glow and the dark
-   "more about me" layer step back while it is on. */
+/* About portrait colour brush (portrait-lens.js): the cursor paints the colour photo into the point
+   picture with a soft brush, and the colour stays wherever it has been. The colour photo is lit like
+   the point picture (dark towards every edge), so nowhere a hard edge shows. The hover glow and the
+   dark "more about me" layer step back while the cursor is on the picture. */
 .has-portrait-lens {
-  --lens-r: 27px; /* a little larger than the 44 px cursor disc */
-  --lens-zoom: 1;
   overflow: visible !important; /* the round lens may reach past the picture's box: no cut edge */
 }
 
-/* Exactly the picture's box – stronger than the general portrait image rules (width/height auto). */
+/* The paint layer (a canvas, placed by portrait-lens.js exactly over the picture): the colour
+   photo wherever the cursor has been. It stays after the cursor leaves. */
 .has-portrait-lens .portrait-lens-colour {
   position: absolute;
   z-index: 3;
-  left: var(--lens-left, 0px);
-  top: var(--lens-top, 0px);
   display: block;
-  width: var(--lens-width, 100%) !important;
-  height: var(--lens-height, 100%) !important;
   max-width: none !important;
   max-height: none !important;
   margin: 0;
-  object-fit: fill;
   pointer-events: none;
   opacity: 0;
-  transform-origin: var(--lens-x, 50%) var(--lens-y, 50%);
-  transform: scale(var(--lens-zoom));
-  /* soft disc: full colour in the middle, melting into the point picture towards its rim */
-  -webkit-mask-image: radial-gradient(circle calc(var(--lens-r) * 1.25 / var(--lens-zoom)) at var(--lens-x, 50%) var(--lens-y, 50%), #000 45%, rgb(0 0 0 / 0.55) 70%, transparent 100%);
-  mask-image: radial-gradient(circle calc(var(--lens-r) * 1.25 / var(--lens-zoom)) at var(--lens-x, 50%) var(--lens-y, 50%), #000 45%, rgb(0 0 0 / 0.55) 70%, transparent 100%);
   transition: opacity 0.25s ease;
 }
 
-.portrait-lens-ring {
-  position: absolute;
-  z-index: 4;
-  left: calc(var(--lens-left, 0px) + var(--lens-x, 50%) - var(--lens-r));
-  top: calc(var(--lens-top, 0px) + var(--lens-y, 50%) - var(--lens-r));
-  width: calc(var(--lens-r) * 2);
-  height: calc(var(--lens-r) * 2);
-  display: none; /* no rim: the soft colour disc is the cursor */
-  border-radius: 50%;
-  pointer-events: none;
-  opacity: 0;
-  transform: scale(0.85);
-  transition: opacity 0.25s ease, transform 0.25s ease;
-}
-
-.has-portrait-lens.is-lens .portrait-lens-colour,
-.has-portrait-lens.is-lens .portrait-lens-ring {
+.has-portrait-lens.has-paint .portrait-lens-colour {
   opacity: 1;
 }
 
-.has-portrait-lens.is-lens .portrait-lens-ring {
-  transform: scale(1);
+/* No ring around the brush (removed on request); the usual cursor disc steps back over the picture. */
+.portrait-lens-ring {
+  display: none;
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  top: 0;
+  width: 88px;
+  height: 88px;
+  margin: -44px 0 0 -44px;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
 
-.has-portrait-lens.is-lens::before,
-.has-portrait-lens.is-lens .about-portrait-link-label {
-  opacity: 0 !important;
+.has-portrait-lens.is-lens .portrait-lens-ring {
+  opacity: 1;
 }
 
 body:has(.has-portrait-lens.is-lens) .site-cursor,
@@ -9723,6 +9821,12 @@ body:has(.has-portrait-lens.is-lens) .cursor-trail-dot {
 .has-portrait-lens.is-lens * {
   cursor: none !important;
 }
+
+.has-portrait-lens.is-lens::before,
+.has-portrait-lens.is-lens .about-portrait-link-label {
+  opacity: 0 !important;
+}
+
 
 /* About portrait forms out of a 3D particle swarm (portrait-form.js): the picture waits hidden
    (html.portrait-forming, set in <head>) and fades in while the landed particles fade out; hover glow,
@@ -9746,6 +9850,15 @@ html.portrait-forming .about-hero .about-portrait-link-label {
   display: block;
   pointer-events: none;
   transition: opacity 0.6s ease;
+}
+
+.portrait-scroll-canvas {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+  opacity: 0;
 }
 
 .portrait-form-canvas.is-done {
@@ -9775,46 +9888,6 @@ html.portrait-forming .about-hero .about-portrait-link-label {
   .agb-content::before,
   .datenschutz-content::before {
     height: calc(14px * 1.4 + 24px);
-  }
-}
-
-/* Contact: below the form a landscape of light points forms (contact-scene.js) – full width,
-   melting into the page above and the footer below. */
-.contact-scene {
-  position: relative;
-  width: 100vw;
-  height: clamp(260px, 32vw, 500px);
-  /* tucked a little under the send button: its top is dark sky, and it takes no clicks */
-  margin: clamp(-56px, -4vw, -24px) 0 0 calc(50% - 50vw);
-  background: transparent;
-  pointer-events: none;
-}
-
-.contact-page main > header.contact-section {
-  padding-bottom: 0;
-}
-
-/* The contact page is black throughout: its main area and the page itself were white underneath,
-   which showed as fine grey lines at the half-pixel seams (form / scene, scene / footer). */
-.contact-page main {
-  background-color: #000;
-  box-shadow: 0 0 0 100vmax #000;
-}
-
-body.contact-page {
-  background: #000;
-}
-
-.contact-scene canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* Phone, contact: the footer follows the landscape directly – no extra empty space above it. */
-@media (max-width: 767.98px) {
-  .contact-page .footer-icons {
-    padding-top: 0;
   }
 }
 
@@ -9959,21 +10032,323 @@ html.services-3d .services-hero > .services-hero-content {
 }
 
 /* Projects (DE): "Projekte mit Wirkung." on one line – as large as before where it fits, smaller
-   on narrow screens (13.6 em is the line's width). Headlines with their own line break (EN) keep
+   on narrow screens (15 em is the line's width, with the wider letter spacing). Headlines with their own line break (EN) keep
    breaking. */
 .work-header .hero-text h1:not(:has(br)) {
   white-space: nowrap;
-  font-size: min(58px, (100vw - 40px) / 13.6);
+  font-size: min(58px, (100vw - 40px) / 15);
 }
 
 @media (max-width: 1024px) {
   .work-header .hero-text h1:not(:has(br)) {
-    font-size: min(48px, (100vw - 40px) / 13.6);
+    font-size: min(48px, (100vw - 40px) / 15);
   }
 }
 
 @media (max-width: 768px) {
   .work-header .hero-text h1:not(:has(br)) {
-    font-size: min(38px, (100vw - 40px) / 13.6);
+    font-size: min(38px, (100vw - 40px) / 15);
   }
+}
+
+/* iOS Safari: no automatic links on dates, numbers or addresses (the real links stay links). */
+a[x-apple-data-detectors] {
+  color: inherit !important;
+  font: inherit !important;
+  text-decoration: none !important;
+  pointer-events: none;
+}
+
+/* Touch screens: a sideways stroke over the portrait paints; up and down still scroll the page. */
+@media (hover: none), (pointer: coarse) {
+  .has-portrait-lens {
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* a tap leaves the link "hovered" on touch screens: its dark layer and label stay away */
+  .has-portrait-lens.has-paint::before,
+  .has-portrait-lens.has-paint .about-portrait-link-label {
+    opacity: 0 !important;
+  }
+}
+
+/* Language switch in the navigation: the same page in the other language (the choice is kept). */
+.site-nav-menu a.nav-language {
+  letter-spacing: 0.02em;
+  opacity: 0.7;
+}
+
+.site-nav-menu a.nav-language:hover,
+.site-nav-menu a.nav-language:focus-visible {
+  opacity: 1;
+}
+
+/* Project cards: title and year bottom-aligned instead of on the baseline – Safari on iPhone
+   pushed two-line titles (Melissa Psychotherapie) up against the image when aligning baselines. */
+:is(body.home-page .home-project-gallery, body.work-page main) .project-item > .project-content {
+  align-items: end;
+}
+
+:is(body.home-page .home-project-gallery, body.work-page main) .project-item .project-year,
+:is(body.home-page .home-project-gallery, body.work-page main) .project-item:hover .project-year {
+  padding-bottom: 0.3em;
+}
+
+:is(body.home-page .home-project-gallery, body.work-page main) .project-item .project-category {
+  align-self: start;
+}
+
+/* Main headlines (the page h1, Coda): a little more air between the letters. */
+body:not(.home-page):not(.project-detail-page) h1 {
+  letter-spacing: 0.06em;
+}
+
+/* The MAACH.STUDIO logo in the navigation: the same extra air between the letters. */
+.potrait-img-link span,
+.site-nav .potrait-img-link span {
+  letter-spacing: 0.06em;
+}
+
+/* Projects hero: the hands fade in as their film starts (projects-hands-video.js), instead of
+   showing a still first frame while the film loads. */
+div.projects-hands {
+  transition: opacity 0.9s ease;
+}
+
+div.projects-hands.is-waiting {
+  opacity: 0;
+}
+
+/* "Mein Weg." / "My journey." stay on one line on small phones too (with the wider letter
+   spacing "My journey." broke onto two lines at 320 px): the size shrinks just enough. */
+@media (max-width: 767.98px) {
+  .career-image-title,
+  #resume-heading {
+    white-space: nowrap;
+    font-size: min(38px, (100vw - 40px) / 8.1) !important;
+  }
+}
+
+/* Projects page on a phone: its headline is set smaller than the others (it stays on one line),
+   so the 20 px minimum made its dot look oversized. It keeps the others' proportion instead. */
+.work-page .work-header h1 .brand-dot {
+  width: max(0.42em, 12px);
+  height: max(0.42em, 12px);
+}
+
+/* Phones and tablets: the black heads (home, services, projects) always fill the whole screen.
+   They are measured against the large viewport (lvh): in Safari the address bar floats over the
+   page, so the small viewport (svh) left a light strip of the next section above it. */
+@supports (height: 100lvh) {
+  @media (max-width: 991.98px) {
+    body > header.row.g-3,
+    .services-hero,
+    html.services-3d .services-hero {
+      min-height: calc(100lvh - var(--site-nav-height, 72px));
+    }
+
+    .work-header {
+      min-height: 100lvh;
+    }
+  }
+
+  /* tablets: the heads start lower (below the taller navigation) */
+  @media (min-width: 768px) and (max-width: 991.98px) {
+    body > header.row.g-3 {
+      min-height: calc(100lvh - 95px);
+    }
+
+    .services-hero,
+    html.services-3d .services-hero {
+      min-height: calc(100lvh - 113px);
+    }
+  }
+}
+
+/* Phones: the vertical greeting ("Schön, dass du hier bist.") a little smaller */
+@media (max-width: 767.98px) {
+  .vertical-message {
+    font-size: 9.5px;
+  }
+}
+
+/* The ring round the round portrait is drawn as fine points (language.js); the solid gradient band
+   stays only as a fallback without the script. */
+.cta-portrait-wrap.has-particle-orbit::before {
+  content: none;
+}
+
+.cta-portrait-orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---- Headings in two fixed levels (the same on every page) ----------------------------------
+   Level 1 – section titles: Manrope semi-bold, capitals, lightly spaced, one size, full text
+   colour. Level 2 – small labels above content: Coda bold, capitals, widely spaced, small, one
+   grey. Coda stays the brand face (wordmark, page headlines, labels); Manrope the reading face. */
+body .services-section-title,
+body .process-heading > span,
+body .projects-list-label .sort > span,
+body .skills-headline {
+  font-family: "Manrope", system-ui, sans-serif !important;
+  font-weight: 600 !important;
+  font-size: 20px !important;
+  line-height: 1.25 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+}
+
+body .services-section-title,
+body .projects-list-label .sort > span {
+  color: #111 !important;
+}
+
+body .process-heading > span,
+body .skills-headline {
+  color: #fff !important;
+}
+
+body .resume-facts dt,
+body .resume-eyebrow,
+body .resume-quote-label,
+body .resume-block h3,
+body .contact-text > span,
+body .contact-form legend {
+  font-family: "Coda", system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  font-size: 11.5px !important;
+  line-height: 1.3 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.14em !important;
+}
+
+/* on light surfaces */
+body .resume-facts:not(.about-hero-facts) dt,
+body .resume-eyebrow,
+body .resume-quote-label,
+body .resume-block h3 {
+  color: rgba(17, 17, 17, 0.55) !important;
+}
+
+/* on dark surfaces */
+body .about-hero-facts dt,
+body .contact-text > span,
+body .contact-form legend {
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+
+@media (max-width: 767.98px) {
+  body .services-section-title,
+  body .process-heading > span,
+  body .projects-list-label .sort > span,
+  body .skills-headline {
+    font-size: 17px !important;
+  }
+
+  body .resume-facts dt,
+  body .resume-eyebrow,
+  body .resume-quote-label,
+  body .resume-block h3,
+  body .contact-text > span,
+  body .contact-form legend {
+    font-size: 11px !important;
+  }
+}
+
+/* Home: the "UI/UX Design. Webdesign. Branding." band now follows "Weitere Projekte" (it used
+   to open the projects): room above it, and the projects title keeps its distance to the hero. */
+body.home-page .home-projects-more + .projects-marquee {
+  margin-top: clamp(56px, 6vw, 96px);
+  margin-bottom: clamp(24px, 3vw, 48px);
+}
+
+body.home-page .projects-content > h3:first-child {
+  margin-top: clamp(40px, 5vw, 80px);
+}
+
+/* Services page, desktop: the light services section fills the whole screen, its content
+   centred with generous room above and below. */
+@media (min-width: 992px) {
+  .services-section:not(.home-services-section) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100svh;
+    /* the navigation stays over the top of the screen: the room above starts below it */
+    padding-top: calc(var(--site-nav-height, 112px) + clamp(40px, 4vw, 72px));
+    padding-bottom: clamp(72px, 7vw, 120px);
+  }
+}
+
+/* Services page, desktop: the dark process section fills the whole screen too, its content
+   centred, with the same room above (below the navigation) and below as the services. */
+@media (min-width: 992px) {
+  .process-section {
+    min-height: 100svh;
+    align-items: center;
+    align-content: center;
+    padding-top: calc(var(--site-nav-height, 112px) + clamp(40px, 4vw, 72px));
+    padding-bottom: clamp(72px, 7vw, 120px);
+  }
+}
+
+@media (min-width: 1200px) {
+  .process-section {
+    justify-content: center;
+    align-items: stretch;
+  }
+}
+
+/* The closing section ("Lass uns dein Projekt auf den Punkt bringen") is a Bootstrap row: its
+   negative side margins pushed it 13.5 px past both edges of the window, so the page could be
+   moved sideways. No negative margins; the padding takes them up, so the content stays put. */
+.cta-content.row {
+  margin-left: 0;
+  margin-right: 0;
+  padding-left: calc(25px - var(--bs-gutter-x) * 0.5);
+  padding-right: calc(25px - var(--bs-gutter-x) * 0.5);
+}
+
+/* Nothing that runs past the window (the light-dust canvases, the film grain, the marquee, wide
+   rows) may make the page movable sideways. "overflow-x: hidden" on html still let it be moved
+   (by a script, a focused link, a swipe on a tablet), and on the root even "clip" acts like
+   "hidden". So the page's own parts are clipped at the window edge instead – wherever the body
+   is the full width of the window (up to 1200 px); wider, the body is narrower than the window
+   and its sections bleed out to the edges, so there only the few wide parts are trimmed (below). */
+@supports (overflow: clip) {
+  @media (max-width: 1199.98px) {
+    body > header,
+    body > main,
+    body > footer {
+      overflow-x: clip;
+    }
+  }
+}
+
+/* The home hero is a Bootstrap row too: its negative side margins made it 9 px wider than the
+   window on each side. No negative margins; the padding takes them up, so nothing moves. */
+body.home-page > header.row.g-3 {
+  margin-left: 0;
+  margin-right: 0;
+  padding-left: calc(var(--site-inline-gutter, 25px) - var(--bs-gutter-x) * 0.5);
+  padding-right: calc(var(--site-inline-gutter, 25px) - var(--bs-gutter-x) * 0.5);
+}
+
+/* Home wordmark: "STUDIO" is set a touch tighter so that it ends exactly where "MAACH" ends –
+   the H and the O are flush on the right (measured on Coda 800; "MAACH" keeps the 0.18 px it
+   inherits from .hero-wordmark). The letter fly-in and dust read each letter's real position. */
+.hero-wordmark__line + .hero-wordmark__line {
+  letter-spacing: calc(0.18px - 0.0119em);
+}
+
+
+/* Project pages: the category line above the title in a lighter weight. */
+.project-detail-page .project-detail-kicker {
+  font-weight: 400;
+  text-transform: uppercase; /* also on EveryPeak and Intersport, which had normal case */
 }

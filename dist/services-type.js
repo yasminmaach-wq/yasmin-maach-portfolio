@@ -28,7 +28,7 @@
   const english = (root.lang || '').startsWith('en');
   const TEXT = english
     ? {
-      title: ['DIGITALLY CONCEIVED.', 'PRECISELY DESIGNED.', 'DIGITALLY CONCEIVED.'],
+      title: ['SERVICES.', 'SERVICES.', 'SERVICES.'], // the same as the German "LEISTUNGEN."
       cube: ['BRANDING', 'UI/UX DESIGN', 'WEB DESIGN'],
     }
     : {
@@ -73,25 +73,84 @@
   // the lying roller of the headline (its length follows the headline, see roller())
   const ROLL = { r: 0.95, copies: TEXT.title.length, length: 6 };
   // the roller: the copies round its circumference, each as wide as the roller is long; the
-  // letters keep their shape (the length of the roller is set from the widest copy)
+  // letters keep their shape (the length of the roller is set from the widest copy). The final
+  // "." of each copy is a turning sphere of light points, like the full stop of the other
+  // headlines – drawn into the same picture as the letters (and redrawn as it turns), so letters
+  // and sphere are one: they form, roll, squeeze and shade together.
+  const DOT_SIZE = 0.5; // diameter of the sphere, × the capital height
+  // the same sphere as on the home page: 700 points on a thin shell, dense towards the poles
+  // with two small bright caps, sparse round the equator, upright
+  const SPHERE = Array.from({ length: 700 }, () => {
+    const u = Math.random() * 2 - 1;
+    const y = Math.sign(u) * (Math.random() < 0.06 ? 1 - Math.random() ** 2 * 0.08 : Math.random() < 0.1 ? Math.random() : Math.random() ** (1 / 2.3));
+    const ring = Math.sqrt(Math.max(0, 1 - y * y));
+    const a = Math.random() * TAU;
+    const shell = 0.97 + Math.random() * 0.03;
+    return { x: ring * Math.cos(a) * shell, y: y * shell, z: ring * Math.sin(a) * shell, size: Math.random() < 0.1 ? 1.7 : 1, alpha: 0.8 + 0.2 * Math.random() ** 0.8 };
+  });
+  // one sphere at its place in the picture (picture px; d.rx is wider than d.ry because the
+  // picture is stretched along the roller and squeezed back by it)
+  const paintSphere = (g, d, turn) => {
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
+    const unit = d.ry * 3.2 / 127; // one light point, in proportion as on the home page
+    g.fillStyle = '#fff';
+    for (const p of SPHERE) {
+      const x = p.x * cos + p.z * sin;
+      const z = -p.x * sin + p.z * cos;
+      const y = p.y;
+      const size = Math.max(0.6, p.size * unit);
+      g.globalAlpha = p.alpha * (0.55 + 0.45 * (z + 1) / 2);
+      g.fillRect(d.cx + x * d.rx - (size * d.rx) / d.ry / 2, d.cy + y * d.ry - size / 2, (size * d.rx) / d.ry, size);
+    }
+    g.globalAlpha = 1;
+  };
   const roller = () => {
     const sheet = paper(2048, 1024);
     const g = sheet.g;
     // three copies round the roller, each a third of the way round: while one stands in front,
     // the others are behind the roller – nothing of the next word shows above or below
     const row = 1024 / ROLL.copies;
-    const font = BOLD.replace('100px', `${Math.round(1024 * 0.155)}px`);
-    g.font = font;
+    const size = Math.round(1024 * 0.155);
+    g.font = BOLD.replace('100px', `${size}px`);
+    // a little air between the letters, like the other headlines (where the browser can do it)
+    if ('letterSpacing' in g) g.letterSpacing = `${Math.round(size * 0.06)}px`;
     const pxPerUnit = 1024 / (TAU * ROLL.r); // around the roller
-    const widest = Math.max(...TEXT.title.map((t) => g.measureText(t).width));
+    const capital = g.measureText('H');
+    const capH = capital.actualBoundingBoxAscent + capital.actualBoundingBoxDescent;
+    const toBaseline = capital.actualBoundingBoxDescent; // from the middle line down to the baseline
+    const D = capH * DOT_SIZE;
+    const gap = size * 0.14;
+    const parts = TEXT.title.map((text) => {
+      const dot = text.endsWith('.');
+      const body = dot ? text.slice(0, -1) : text;
+      const bodyW = g.measureText(body).width;
+      return { body, dot, bodyW, w: bodyW + (dot ? gap + D : 0) };
+    });
+    const widest = Math.max(...parts.map((part) => part.w));
     ROLL.length = widest / pxPerUnit / 0.9;
     const sx = (2048 / ROLL.length) / pxPerUnit;
-    TEXT.title.forEach((text, j) => {
+    ROLL.dots = [];
+    ROLL.spheres = [];
+    // for the page layout: the letter size and where the (left-aligned) copies start, in roller units
+    ROLL.fontUnits = size / pxPerUnit;
+    ROLL.textLeft = -widest / 2 / pxPerUnit;
+    ROLL.textW = widest / pxPerUnit;
+    parts.forEach((part, j) => {
       g.save();
       g.translate(1024, row * (j + 0.5));
       g.scale(sx, 1);
-      g.fillText(text, 0, 0);
+      g.textAlign = 'left';
+      g.fillText(part.body, -widest / 2, 0); // all copies start at the same left edge
       g.restore();
+      if (!part.dot) return;
+      // the sphere stands on the baseline right after the last letter (same mapping as rollerMesh)
+      const cx = -widest / 2 + part.bodyW + gap + D / 2;
+      const cy = row * (j + 0.5) + toBaseline - D / 2;
+      ROLL.dots.push({ x: cx / pxPerUnit, psi: TAU * (0.5 / ROLL.copies - cy / 1024), r: D / 2 / pxPerUnit });
+      const sphere = { cx: 1024 + sx * cx, cy, rx: (sx * D) / 2, ry: D / 2 };
+      ROLL.spheres.push(sphere);
+      paintSphere(g, sphere, 0);
     });
     return sheet.c;
   };
@@ -157,7 +216,7 @@
     attribute vec2 aUv;
     uniform vec3 uRot;
     uniform float uScale, uAspect, uFocal, uDist;
-    uniform float uTwist, uHalf, uFlat, uSquash;
+    uniform float uTwist, uHalf, uFlat, uSquash, uShift;
     varying vec2 vUv;
     varying float vLight;
     varying float vFacing;
@@ -178,6 +237,7 @@
       vUv = aUv;
       // the roller is seen without perspective: its letters stay upright and level while rolling
       gl_Position = vec4(p.x * uSquash * uFocal / uAspect, p.y * uFocal, 0.0, mix(uDist - p.z, uDist, uFlat));
+      gl_Position.x += uShift * gl_Position.w; // the headline stands left-aligned like the others
     }`;
   const fragment = `
     precision mediump float;
@@ -217,7 +277,7 @@
   const uniforms = {
     rot: u('uRot'), scale: u('uScale'), aspect: u('uAspect'), focal: u('uFocal'), dist: u('uDist'),
     pass: u('uPass'), alpha: u('uAlpha'),
-    twist: u('uTwist'), half: u('uHalf'), flat: u('uFlat'), squash: u('uSquash'), back: u('uBack'), roller: u('uRoller'),
+    twist: u('uTwist'), half: u('uHalf'), flat: u('uFlat'), squash: u('uSquash'), back: u('uBack'), roller: u('uRoller'), shift: u('uShift'),
   };
   const DIST = 5.2;
   const BASE_FOCAL = 0.9 / Math.tan((30 * Math.PI) / 360); // a margin above and below
@@ -255,6 +315,34 @@
     makeCubeDust(cubeSheet);
   };
 
+  // ---- the turning full stop: its spot of the headline picture is redrawn and sent to the GPU
+  const spherePatches = [];
+  let sphereLast = -1;
+  const turnSpheres = (now, turn) => {
+    if (!ROLL.spheres || !ROLL.spheres.length || !tex[0] || now - sphereLast < 33) return;
+    sphereLast = now;
+    if (!spherePatches.length) {
+      ROLL.spheres.forEach((d) => {
+        const m = 4;
+        const x0 = Math.max(0, Math.floor((d.cx - d.rx - m) * TS));
+        const y0 = Math.max(0, Math.floor((d.cy - d.ry - m) * TS));
+        const c = document.createElement('canvas');
+        c.width = Math.ceil((2 * d.rx + 2 * m) * TS) + 2;
+        c.height = Math.ceil((2 * d.ry + 2 * m) * TS) + 2;
+        spherePatches.push({ d, x0, y0, c, g: c.getContext('2d') });
+      });
+    }
+    gl.bindTexture(gl.TEXTURE_2D, tex[0]);
+    spherePatches.forEach(({ d, x0, y0, c, g }) => {
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, c.width, c.height);
+      g.setTransform(TS, 0, 0, TS, -x0, -y0);
+      paintSphere(g, d, turn);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, y0, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    });
+    gl.generateMipmap(gl.TEXTURE_2D);
+  };
+
   // ---- the dust the headline forms out of -------------------------------------------------------
   // Every point sits on the front copy of the headline exactly where the roller shows it (same
   // mapping as rollerMesh), and starts somewhere in a loose cloud round the word.
@@ -264,7 +352,7 @@
       attribute vec2 aTarget;
       attribute vec2 aFrom;
       attribute vec2 aInfo; // delay, seed
-      uniform float uTime, uFocal, uAspect, uDist, uPx, uAlpha;
+      uniform float uTime, uFocal, uAspect, uDist, uPx, uAlpha, uShift;
       varying float vAlpha;
       void main() {
         float p = clamp((uTime - aInfo.x) / ${DUST_DUR.toFixed(2)}, 0.0, 1.0);
@@ -272,9 +360,9 @@
         vec2 way = aFrom * (1.0 - e);
         vec2 side = vec2(-aFrom.y, aFrom.x) * 0.35 * sin(3.14159 * e) * (aInfo.y - 0.5); // a gentle curve
         vec2 q = aTarget + way + side;
-        gl_Position = vec4(q.x * uFocal / uAspect, q.y * uFocal, 0.0, uDist);
+        gl_Position = vec4(q.x * uFocal / uAspect + uShift * uDist, q.y * uFocal, 0.0, uDist);
         vec2 ndc = gl_Position.xy / gl_Position.w;
-        float edge = (1.0 - smoothstep(0.78, 0.98, abs(ndc.y))) * (1.0 - smoothstep(0.86, 0.99, abs(ndc.x)));
+        float edge = (1.0 - smoothstep(0.78, 0.98, abs(ndc.y))) * (1.0 - smoothstep(0.97, 1.0, abs(ndc.x)));
         gl_PointSize = uPx * (1.0 + 0.6 * (1.0 - e));
         vAlpha = edge * uAlpha * smoothstep(0.0, 0.25, p) * mix(0.45, 1.0, e) * (0.75 + 0.25 * aInfo.y);
       }`;
@@ -296,7 +384,7 @@
     return gl.getProgramParameter(pr, gl.LINK_STATUS) ? pr : null;
   })();
   const dust = { buffer: null, count: 0, last: 0 };
-  const dustU = dustProgram && ['uTime', 'uFocal', 'uAspect', 'uDist', 'uPx', 'uAlpha'].reduce((o, n) => ({ ...o, [n]: gl.getUniformLocation(dustProgram, n) }), {});
+  const dustU = dustProgram && ['uTime', 'uFocal', 'uAspect', 'uDist', 'uPx', 'uAlpha', 'uShift'].reduce((o, n) => ({ ...o, [n]: gl.getUniformLocation(dustProgram, n) }), {});
   const dustA = dustProgram && ['aTarget', 'aFrom', 'aInfo'].map((n) => gl.getAttribLocation(dustProgram, n));
   const makeDust = (sheet) => {
     if (!dustProgram || !sheet) return;
@@ -329,9 +417,10 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, dust.buffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.STATIC_DRAW);
   };
-  const drawDust = (local, focal, alpha) => {
+  const drawDust = (local, focal, alpha, shift) => {
     if (!dust.count || alpha <= 0) return;
     gl.useProgram(dustProgram);
+    gl.uniform1f(dustU.uShift, shift);
     gl.uniform1f(dustU.uTime, local);
     gl.uniform1f(dustU.uFocal, focal);
     gl.uniform1f(dustU.uAspect, aspect);
@@ -345,6 +434,106 @@
       gl.vertexAttribPointer(dustA[i], size, gl.FLOAT, false, 24, offset * 4);
     });
     gl.drawArrays(gl.POINTS, 0, dust.count);
+    gl.useProgram(program);
+  };
+
+  // ---- the full stop: a turning sphere of light points on the roller --------------------------
+  const DOT_POINTS = 900; // per sphere
+  const dotProgram = (() => {
+    const v = `
+      attribute vec3 aLocal;  // a point of the unit sphere
+      attribute vec2 aInfo;   // which copy, brightness
+      uniform vec3 uCentre0, uCentre1, uCentre2; // x along the roller, angle round it
+      uniform float uRad, uR, uSpin, uRoll, uScale, uFocal, uAspect, uDist, uPx, uAlpha, uShift;
+      varying float vAlpha;
+      mat3 rx(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
+      mat3 ry(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c); }
+      void main() {
+        vec3 c = aInfo.x < 0.5 ? uCentre0 : (aInfo.x < 1.5 ? uCentre1 : uCentre2);
+        // the turning sphere (seen from the front) is laid onto the roller like a letter: its
+        // points sit on the roller's surface, so it is squeezed, tilted and shaded exactly like
+        // the letters while they roll away
+        vec3 q = rx(0.25) * ry(uSpin) * aLocal;
+        float psi = c.y + q.y * uRad / uR;
+        vec3 local = vec3(c.x + q.x * uRad, uR * sin(psi), uR * cos(psi));
+        mat3 R = rx(uRoll);
+        vec3 p = R * (local * uScale);
+        vec3 n = R * vec3(0.0, sin(psi), cos(psi));
+        float front = smoothstep(0.12, 0.45, n.z);                 // as the letters: gone edge-on
+        float lit = mix(0.5, 1.0, smoothstep(0.55, 0.98, n.z));    // grey while tilted, white in front
+        float near = 0.65 + 0.35 * (q.z * 0.5 + 0.5);              // the back of the sphere is a little dimmer
+        gl_Position = vec4(p.x * uFocal / uAspect + uShift * uDist, p.y * uFocal, 0.0, uDist);
+        gl_PointSize = uPx * (0.8 + 0.4 * near) * mix(0.6, 1.0, smoothstep(0.2, 0.9, n.z));
+        vAlpha = min(1.0, uAlpha * front * lit * near * (0.35 + aInfo.y) * 1.1);
+      }`;
+    const f = `
+      precision mediump float;
+      varying float vAlpha;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        float a = vAlpha * (1.0 - smoothstep(0.3, 0.5, d));
+        gl_FragColor = vec4(vec3(a), a);
+      }`;
+    const vs4 = shader(gl.VERTEX_SHADER, v);
+    const fs4 = shader(gl.FRAGMENT_SHADER, f);
+    if (!vs4 || !fs4) return null;
+    const pr = gl.createProgram();
+    gl.attachShader(pr, vs4);
+    gl.attachShader(pr, fs4);
+    gl.linkProgram(pr);
+    return gl.getProgramParameter(pr, gl.LINK_STATUS) ? pr : null;
+  })();
+  const dots = { buffer: null, count: 0 };
+  const dotU = dotProgram && ['uCentre0', 'uCentre1', 'uCentre2', 'uRad', 'uR', 'uSpin', 'uRoll', 'uScale', 'uFocal', 'uAspect', 'uDist', 'uPx', 'uAlpha', 'uShift']
+    .reduce((o, n) => ({ ...o, [n]: gl.getUniformLocation(dotProgram, n) }), {});
+  const dotA = dotProgram && ['aLocal', 'aInfo'].map((n) => gl.getAttribLocation(dotProgram, n));
+  const makeDots = () => {
+    if (!dotProgram || !ROLL.dots || !ROLL.dots.length) return;
+    const out = [];
+    ROLL.dots.forEach((_, k) => {
+      for (let i = 0; i < DOT_POINTS; i++) {
+        // a thin shell, a little denser towards the poles (like the sphere on the home page)
+        const u = Math.random() * 2 - 1;
+        const y = Math.sign(u) * Math.abs(u) ** 0.6;
+        const ring = Math.sqrt(1 - y * y);
+        const a = Math.random() * TAU;
+        const shell = 0.9 + Math.random() * 0.1;
+        out.push(ring * Math.cos(a) * shell, y * shell, ring * Math.sin(a) * shell, k, 0.45 + Math.random() * 0.55);
+      }
+    });
+    dots.count = out.length / 5;
+    dots.buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, dots.buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.STATIC_DRAW);
+  };
+  const drawDots = (roll, scale, focal, alpha, spin, shift) => {
+    if (!dots.count || alpha <= 0) return;
+    gl.useProgram(dotProgram);
+    gl.uniform1f(dotU.uShift, shift);
+    const centre = (k) => {
+      const d = ROLL.dots[Math.min(k, ROLL.dots.length - 1)];
+      return [d.x, d.psi, 0];
+    };
+    gl.uniform3fv(dotU.uCentre0, centre(0));
+    gl.uniform3fv(dotU.uCentre1, centre(1));
+    gl.uniform3fv(dotU.uCentre2, centre(2));
+    gl.uniform1f(dotU.uRad, ROLL.dots[0].r);
+    gl.uniform1f(dotU.uR, ROLL.r);
+    gl.uniform1f(dotU.uSpin, spin);
+    gl.uniform1f(dotU.uRoll, roll);
+    gl.uniform1f(dotU.uScale, scale);
+    gl.uniform1f(dotU.uFocal, focal);
+    gl.uniform1f(dotU.uAspect, aspect);
+    gl.uniform1f(dotU.uDist, DIST);
+    gl.uniform1f(dotU.uPx, Math.max(1.1, 1.15 * Math.min(window.devicePixelRatio || 1, 2)));
+    gl.uniform1f(dotU.uAlpha, alpha);
+    gl.bindBuffer(gl.ARRAY_BUFFER, dots.buffer);
+    [[0, 3, 0], [1, 2, 3]].forEach(([i, size, offset]) => {
+      if (dotA[i] < 0) return;
+      gl.enableVertexAttribArray(dotA[i]);
+      gl.vertexAttribPointer(dotA[i], size, gl.FLOAT, false, 20, offset * 4);
+    });
+    gl.drawArrays(gl.POINTS, 0, dots.count);
     gl.useProgram(program);
   };
 
@@ -472,6 +661,23 @@
   const easeOutBack = (x) => 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2;
   let tiltX = 0;
   let tiltY = 0;
+  let rollAngle = 0;
+  // The headline as large as the other page headlines (58 px, 48 px up to 1024 px, 38 px up to
+  // 768 px wide windows), centred on the page; smaller only if a long (English) headline would
+  // not fit the width.
+  let head = null;
+  const headline = () => {
+    const w = Math.max(1, canvas.clientWidth);
+    const h = Math.max(1, canvas.clientHeight);
+    const vw = window.innerWidth;
+    const px = vw <= 768 ? 38 : vw <= 1024 ? 48 : 58;
+    const box = canvas.getBoundingClientRect();
+    const centre = (root.clientWidth || vw) / 2 - box.left; // the middle of the page, in the canvas
+    let focal = (px * 2 * DIST) / (h * ROLL.fontUnits);
+    focal = Math.min(focal, ((w - 50) * 2 * aspect * DIST) / (ROLL.textW * w));
+    const shift = (2 * centre) / w - 1 - ((ROLL.textLeft + ROLL.textW / 2) * focal) / (aspect * DIST);
+    return { focal, shift };
+  };
   const draw = (index, local) => {
     const s = SCENES[index];
     const grow = local < IN ? easeOutBack(Math.min(1, local / IN)) : 1;
@@ -489,10 +695,12 @@
       const SPIN_FROM = Math.max(formed + 0.45, 2.45); // the word stands still until here
       const step = TAU / ROLL.copies;
       let angle = 0;
+      rollAngle = 0;
       if (local > SPIN_FROM) {
         const f = (local - SPIN_FROM) / (s.dur - SPIN_FROM);
         angle = 2.5 * step * f ** 2; // gets going quickly, then speeds up
       }
+      rollAngle = angle;
       const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
       twist = 0;
       alpha = smooth(formed - 0.35, formed + 0.15, local) * Math.min(1, (s.dur - local) / 0.4);
@@ -540,7 +748,14 @@
       ? ((aspect > 1.4 ? 0.62 : 0.9) * aspect * DIST) / (ROLL.length / 2)
       : (0.94 * (DIST - s.depth) * aspect) / across;
     const fitH = (0.94 * (DIST - s.depth)) / (s.up * s.scale);
-    gl.uniform1f(uniforms.focal, Math.min(BASE_FOCAL, fitW, fitH));
+    if (index === 0 && !head && ROLL.fontUnits) head = headline();
+    // on a desktop screen the cube stays clearly smaller than the space it could fill (the fit
+    // above would otherwise grow it back to the full height of the box)
+    const roomy = index === 1 && window.innerWidth >= 992 ? 0.61 : 1;
+    const focal = index === 0 && head ? head.focal : Math.min(BASE_FOCAL, fitW, fitH) * roomy;
+    const shift = index === 0 && head ? head.shift : 0;
+    gl.uniform1f(uniforms.focal, focal);
+    gl.uniform1f(uniforms.shift, shift);
     gl.bindBuffer(gl.ARRAY_BUFFER, meshes[index].buffer);
     attribs.forEach((a) => {
       gl.enableVertexAttribArray(a.loc);
@@ -553,8 +768,11 @@
       gl.uniform1f(uniforms.pass, pass);
       gl.drawArrays(gl.TRIANGLES, 0, meshes[index].count);
     }
-    if (index === 0) drawDust(local, Math.min(BASE_FOCAL, fitW, fitH), dustAlpha);
-    else drawCubeDust(local, cubeRot, scale, Math.min(BASE_FOCAL, fitW, fitH), dustAlpha);
+    if (index === 0) {
+      drawDust(local, focal, dustAlpha, shift);
+      // (the full stop is part of the headline picture: turnSpheres keeps it turning)
+    }
+    else drawCubeDust(local, cubeRot, scale, focal, dustAlpha);
   };
 
   const layout = () => {
@@ -567,6 +785,7 @@
     gl.viewport(0, 0, canvas.width, canvas.height);
     aspect = w / h;
     gl.uniform1f(uniforms.aspect, aspect);
+    head = null; // placed again for the new size
   };
 
   let time = 0;
@@ -587,6 +806,7 @@
     let local = time % LOOP;
     let index = 0;
     while (local >= SCENES[index].dur) local -= SCENES[index++].dur;
+    if (index === 0) turnSpheres(now, time * 0.28); // the full stop turns as slowly as on the other pages
     draw(index, local);
     frameId = requestAnimationFrame(tick);
   };

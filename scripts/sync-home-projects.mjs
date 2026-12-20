@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Anzahl der Projekte, die auf der Startseite erscheinen (die neuesten zuerst, wie auf /work).
-const HOME_PROJECT_COUNT = 7;
+const HOME_PROJECT_COUNT = 8;
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const START = '<div class="work-page home-project-gallery">';

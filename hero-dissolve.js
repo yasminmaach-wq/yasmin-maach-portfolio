@@ -41,7 +41,7 @@
   const STEP = 1.5;    // size of a loose cell, in px – finer than the points of the sphere
   // Reach of the mouse: the dissolved spot is about as big as the sphere of the full stop
   // (measured in build(); 46 px until then).
-  let RADIUS = 46;
+  let RADIUS = 70;
   let points = [];     // one per cell of the letters
   const BUCKET = 24;   // size of a spatial bucket, in px
   let buckets = [];
@@ -181,7 +181,7 @@
       buckets = nextBuckets;
       columns = nextColumns;
       const dot = wordmark.querySelector('.hero-wordmark__o canvas');
-      if (dot) RADIUS = Math.max(24, dot.getBoundingClientRect().width * 0.9 * 0.62);
+      if (dot) RADIUS = Math.max(36, dot.getBoundingClientRect().width * 0.9 * 0.95);
       loose = [];
       shownBox = null;
     };
@@ -335,7 +335,10 @@
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { mouse.inside = false; });
   window.addEventListener('scroll', () => {
-    if (active()) return;
+    if (active()) {
+      if (stale) later(250);
+      return;
+    }
     // The morph moves the real letters: drop the copy at once.
     mouse.inside = false;
     reach = 0;
@@ -346,7 +349,15 @@
   }, { passive: true });
 
   // (Re)sample once the wordmark stands, and after layout changes.
-  const rebuild = () => { if (wordmark.classList.contains('is-entered')) build(); };
+  // Only where the letters stand in the hero: while the scroll morph has moved them onto the
+  // nav logo, the copy would be sampled in the wrong place – it is built once they are back.
+  let stale = false;
+  const rebuild = () => {
+    if (!wordmark.classList.contains('is-entered')) return;
+    if (!active()) { stale = true; return; }
+    stale = false;
+    build();
+  };
   // One timer for both: the entrance ends with a resize event, so sampling twice right after
   // it (each a noticeable pause) is avoided.
   let resizeTimer;

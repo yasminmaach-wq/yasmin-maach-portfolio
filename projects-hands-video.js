@@ -15,6 +15,7 @@
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const base = document.currentScript?.src ? new URL('.', document.currentScript.src).href : '';
   const V = '20261125-11';
+  const V_PHONE = '20261207-06';
 
   // the video frame and where the gap between the fingertips lies in it (share of width / height)
   const VIDEO_W = 1088;
@@ -23,7 +24,9 @@
   const GAP_Y = 0.565;
   const GAP = 0.0825; // the gap between the fingertips, as a share of the video height
   // the turn of the first version: when it sets in (seconds into the video)
-  const LIVE_FROM = 4.2;
+  // (the phone film is the same film sped up by 1.5, without the smoky first second and the still last one – 2.3 s instead of 6 s)
+  const phone = window.matchMedia('(max-width: 767.98px)').matches;
+  const LIVE_FROM = phone ? 1.9 : 4.2;
   const LIVE_RAMP = 1.5;
   const BREATH = 9; // how far each fingertip breathes towards the other (video pixels)
 
@@ -37,14 +40,23 @@
   video.setAttribute('muted', '');
   video.setAttribute('playsinline', '');
   video.disablePictureInPicture = true;
-  video.poster = `${base}images/projects-hands-poster.jpg?v=${V}`;
-  if (!still) video.src = `${base}images/projects-hands.mp4?v=${V}`;
+  // with "reduce motion" the finished picture stays; otherwise the frame is hidden until the film
+  // runs (see is-waiting below), so no start picture has to load first
+  if (still) video.poster = `${base}images/projects-hands-poster.jpg?v=${V}`;
+  // loaded below, in one piece – on a phone a lighter version (same picture, a quarter of the size),
+  // so it does not stand still for seconds on a mobile network before it starts
+  const filmUrl = phone
+    ? `${base}images/projects-hands-m.mp4?v=${V_PHONE}`
+    : `${base}images/projects-hands.mp4?v=${V}`;
   frame.append(video);
   const dust = document.createElement('canvas');
   dust.className = 'projects-hands-dust';
   const glow = document.createElement('span');
   glow.className = 'projects-hands-glow';
   if (!still) frame.append(dust, glow);
+  // until the film really runs, the frame stays hidden (it fades in as it starts): a still first
+  // frame looked as if the animation hung while the film was still loading on a phone
+  if (!still) frame.classList.add('is-waiting');
   intro.append(frame);
 
   const nav = document.querySelector('.site-nav');
@@ -64,8 +76,9 @@
     frame.style.top = `${top - box.top}px`;
     frame.style.width = `${vw}px`;
     frame.style.height = `${height}px`;
-    // the hands' size as before: up to 600 px for the pair (less on a narrow screen)
-    size = Math.min(600, height, vw * 1.15) * 1.12;
+    // the hands' size as before: up to 600 px for the pair (less on a narrow screen; on a phone
+    // a little smaller still)
+    size = Math.min(600, height, vw * (phone ? 0.95 : 1.15)) * 1.12;
     boxW = size * (VIDEO_W / VIDEO_H);
     const dot = intro.querySelector('h1 .brand-dot');
     const d = dot && dot.getBoundingClientRect();
@@ -83,7 +96,7 @@
     glow.style.height = `${g}px`;
     glow.style.left = `${cx}px`;
     glow.style.top = `${cy}px`;
-    ratio = Math.min(window.devicePixelRatio || 1, 2);
+    ratio = Math.min(window.devicePixelRatio || 1, 3); // phones draw at their full sharpness
     dust.width = Math.max(1, Math.round(boxW * ratio));
     dust.height = Math.max(1, Math.round(size * ratio));
     if (gl) gl.viewport(0, 0, dust.width, dust.height);
@@ -143,14 +156,14 @@
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
   // the last frame → particles (read straight from the video, so the picture stays the same)
-  const toDust = () => {
+  const toDust = (source = video) => {
     if (!gl) return false;
     const c = document.createElement('canvas');
     c.width = VIDEO_W;
     c.height = VIDEO_H;
     const ctx = c.getContext('2d', { willReadFrequently: true });
     try {
-      ctx.drawImage(video, 0, 0, VIDEO_W, VIDEO_H);
+      ctx.drawImage(source, 0, 0, VIDEO_W, VIDEO_H);
       const px = ctx.getImageData(0, 0, VIDEO_W, VIDEO_H).data;
       const pos = [];
       const info = [];
@@ -275,14 +288,102 @@
     });
   }
 
+  // The finished picture in full quality (the film's last frame, without the film's compression):
+  // the particles are read from it, so they stay crisp. Loaded once the film runs (not to slow
+  // the film down); if it is not there yet, the film's own last frame is used.
+  const sharpPicture = new Image();
+  sharpPicture.decoding = 'async';
+  const loadSharpPicture = () => {
+    if (!sharpPicture.src) sharpPicture.src = `${base}images/projects-hands-poster.jpg?v=${V}`;
+  };
+  video.addEventListener('playing', loadSharpPicture, { once: true });
+  const sharpReady = () => sharpPicture.complete && sharpPicture.naturalWidth > 0;
+
   // the video ends: its last frame becomes particles (a short cross-fade)
+  let finished = false;
   video.addEventListener('ended', () => {
-    if (!toDust()) return;
+    if (finished) return;
+    finished = true;
+    if (!(sharpReady() && toDust(sharpPicture)) && !toDust()) return;
     isDust = true;
     frame.classList.add('is-dust');
   });
 
-  // play once when the hero is in view; draw and turn only while it is visible
+  // The film does not run (a phone blocks it, e.g. in power-saving mode, or it stalls on the way):
+  // the hands form at once from the finished picture instead, so nothing hangs on the first frame.
+  const finishWithoutFilm = () => {
+    if (finished) return;
+    finished = true;
+    try { video.pause(); } catch {}
+    const picture = sharpPicture;
+    const use = () => {
+      frame.classList.remove('is-waiting');
+      clock = Math.max(clock, LIVE_FROM);
+      if (toDust(picture)) {
+        isDust = true;
+        frame.classList.add('is-dust');
+      } else {
+        video.poster = picture.src;
+        video.removeAttribute('src');
+        video.load();
+      }
+    };
+    if (sharpReady()) use();
+    else {
+      picture.addEventListener('load', use, { once: true });
+      loadSharpPicture();
+    }
+  };
+  video.addEventListener('error', finishWithoutFilm);
+  video.addEventListener('playing', () => {
+    frame.classList.remove('is-waiting');
+    layout(); // (this script runs early – the headline's dot may only have been added since)
+  });
+
+  // The film starts only once it has loaded completely (it is short): started as soon as its first
+  // seconds were there, it kept stopping for a moment to load the rest on a phone network. At the
+  // latest after 6 s it starts anyway. Meanwhile its first frame shows (poster above). The project
+  // films further down wait for this too (lazy-media.js), so they do not take its bandwidth.
+  const loaded = new Promise((resolve) => {
+    if (still) return resolve();
+    let settled = false;
+    const ready = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    const whenPlayable = () => {
+      if (video.readyState >= 3) return ready();
+      video.addEventListener('canplay', ready, { once: true });
+      setTimeout(ready, 3000);
+    };
+    const control = 'AbortController' in window ? new AbortController() : null;
+    // too slow (or blocked): stream it the normal way after all
+    const fallback = setTimeout(() => {
+      control?.abort();
+      if (!video.src) { video.src = filmUrl; whenPlayable(); }
+    }, phone ? 3000 : 6000);
+    fetch(filmUrl, control ? { signal: control.signal } : {})
+      .then((response) => (response.ok ? response.blob() : Promise.reject()))
+      .then((blob) => {
+        clearTimeout(fallback);
+        if (video.src) return;
+        // with a stated type – Safari does not play a blob of unknown type
+        video.src = URL.createObjectURL(blob.type === 'video/mp4' ? blob : new Blob([blob], { type: 'video/mp4' }));
+        whenPlayable();
+      })
+      .catch(() => {
+        if (!video.src) {
+          clearTimeout(fallback);
+          video.src = filmUrl;
+          whenPlayable();
+        }
+      });
+  });
+  loaded.then(() => window.dispatchEvent(new Event('maach:hero-video-ready')));
+  window.maachHeroVideo = loaded;
+
+  // play once when the hero is in view (and the film is loaded); draw and turn only while visible
   let started = false;
   const show = (inView) => {
     visible = inView;
@@ -290,8 +391,31 @@
     run();
     if (started) return;
     started = true;
-    const p = video.play();
-    if (p && p.catch) p.catch(() => { started = false; });
+    loaded.then(() => {
+      const p = video.play();
+      if (p && p.catch) p.catch(finishWithoutFilm);
+      // watch it run: if it stops moving (stalls) it gets one more push, then the picture takes over
+      let lastTime = -1;
+      let stuck = 0;
+      let nudged = false;
+      const watch = setInterval(() => {
+        if (finished || video.ended) return clearInterval(watch);
+        if (video.currentTime > lastTime + 0.05) {
+          lastTime = video.currentTime;
+          stuck = 0;
+          return;
+        }
+        stuck += 1;
+        if (stuck === (phone ? 2 : 3) && !nudged) {
+          nudged = true;
+          const again = video.play();
+          if (again && again.catch) again.catch(() => {});
+        } else if (stuck >= (phone ? 3 : 6)) {
+          clearInterval(watch);
+          finishWithoutFilm();
+        }
+      }, 1000);
+    });
   };
   if ('IntersectionObserver' in window) {
     new IntersectionObserver((entries) => show(entries.some((e) => e.isIntersecting)), { threshold: 0 }).observe(frame);

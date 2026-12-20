@@ -2,254 +2,310 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://maach-studio.com/</loc>
-    <image:image><image:loc>https://maach-studio.com/images/boheme-poster.png?v=20261123-01</image:loc></image:image>
-    <image:image><image:loc>https://maach-studio.com/images/portrait-yasmin-color.png</image:loc></image:image>
+    <lastmod>2026-11-26</lastmod>
+    <image:image><image:loc>https://maach-studio.com/images/boheme-poster.webp?v=20261123-01</image:loc></image:image>
+    <image:image><image:loc>https://maach-studio.com/images/portrait-yasmin-color.webp</image:loc></image:image>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/" />
   </url>
   <url>
     <loc>https://maach-studio.com/about</loc>
+    <lastmod>2026-11-26</lastmod>
     <image:image><image:loc>https://maach-studio.com/images/portrait-yasmin-about-punkte.png?v=20261123-03</image:loc></image:image>
-    <image:image><image:loc>https://maach-studio.com/images/portrait-yasmin-color.png</image:loc></image:image>
+    <image:image><image:loc>https://maach-studio.com/images/portrait-yasmin-color.webp</image:loc></image:image>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/about" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/about" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/about" />
   </url>
   <url>
     <loc>https://maach-studio.com/services</loc>
-    <image:image><image:loc>https://maach-studio.com/images/portrait-yasmin-color.png</image:loc></image:image>
+    <lastmod>2026-11-26</lastmod>
+    <image:image><image:loc>https://maach-studio.com/images/portrait-yasmin-color.webp</image:loc></image:image>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/services" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/services" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/services" />
   </url>
   <url>
     <loc>https://maach-studio.com/work</loc>
-    <image:image><image:loc>https://maach-studio.com/images/avyronpro-preview-white.png</image:loc></image:image>
-    <image:image><image:loc>https://maach-studio.com/images/zero-k-movement-brandbook-collage.png</image:loc></image:image>
-    <image:image><image:loc>https://maach-studio.com/images/tones-yoga-brandbook.png</image:loc></image:image>
-    <image:image><image:loc>https://maach-studio.com/images/portrait-yasmin-color.png</image:loc></image:image>
+    <lastmod>2026-11-26</lastmod>
+    <image:image><image:loc>https://maach-studio.com/images/oriel-poster.webp?v=20261220-02</image:loc></image:image>
+    <image:image><image:loc>https://maach-studio.com/images/portrait-yasmin-color.webp</image:loc></image:image>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/work" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/work" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/work" />
   </url>
   <url>
     <loc>https://maach-studio.com/contact</loc>
+    <lastmod>2026-11-26</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/contact" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/contact" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/contact" />
   </url>
   <url>
     <loc>https://maach-studio.com/writing</loc>
+    <lastmod>2026-11-26</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/writing" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/writing" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/writing" />
   </url>
   <url>
     <loc>https://maach-studio.com/impressum</loc>
+    <lastmod>2026-11-26</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/impressum" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/impressum" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/impressum" />
   </url>
   <url>
     <loc>https://maach-studio.com/datenschutz</loc>
+    <lastmod>2026-11-26</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/datenschutz" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/datenschutz" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/datenschutz" />
   </url>
   <url>
     <loc>https://maach-studio.com/agb</loc>
+    <lastmod>2026-11-26</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/agb" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/agb" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/agb" />
   </url>
   <url>
-    <loc>https://maach-studio.com/project1</loc>
-    <image:image><image:loc>https://maach-studio.com/images/zero-k-movement-brandbook-collage.png</image:loc></image:image>
-    <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project1" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project1" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project1" />
-  </url>
-  <url>
     <loc>https://maach-studio.com/project2</loc>
+    <lastmod>2026-11-26</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project2" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project2" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project2" />
   </url>
   <url>
-    <loc>https://maach-studio.com/project3</loc>
-    <image:image><image:loc>https://maach-studio.com/images/tones-yoga-brandbook.png</image:loc></image:image>
-    <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project3" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project3" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project3" />
-  </url>
-  <url>
     <loc>https://maach-studio.com/project4</loc>
+    <lastmod>2026-11-26</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project4" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project4" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project4" />
   </url>
   <url>
+    <loc>https://maach-studio.com/project12</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project12" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project12" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project12" />
+  </url>
+  <url>
     <loc>https://maach-studio.com/project5</loc>
+    <lastmod>2026-11-26</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project5" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project5" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project5" />
   </url>
   <url>
     <loc>https://maach-studio.com/project6</loc>
-    <image:image><image:loc>https://maach-studio.com/images/avyronpro-preview-white.png</image:loc></image:image>
+    <lastmod>2026-12-20</lastmod>
+    <image:image><image:loc>https://maach-studio.com/images/oriel-poster.webp?v=20261220-02</image:loc></image:image>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project6" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project6" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project6" />
   </url>
   <url>
     <loc>https://maach-studio.com/en/</loc>
-    <image:image><image:loc>https://maach-studio.com/images/boheme-poster.png?v=20261123-01</image:loc></image:image>
-    <image:image><image:loc>https://maach-studio.com/images/portrait-yasmin-color.png</image:loc></image:image>
+    <lastmod>2026-11-26</lastmod>
+    <image:image><image:loc>https://maach-studio.com/images/boheme-poster.webp?v=20261123-01</image:loc></image:image>
+    <image:image><image:loc>https://maach-studio.com/images/portrait-yasmin-color.webp</image:loc></image:image>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/" />
   </url>
   <url>
     <loc>https://maach-studio.com/en/about</loc>
+    <lastmod>2026-11-26</lastmod>
     <image:image><image:loc>https://maach-studio.com/images/portrait-yasmin-about-punkte.png?v=20261123-03</image:loc></image:image>
-    <image:image><image:loc>https://maach-studio.com/images/portrait-yasmin-color.png</image:loc></image:image>
+    <image:image><image:loc>https://maach-studio.com/images/portrait-yasmin-color.webp</image:loc></image:image>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/about" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/about" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/about" />
   </url>
   <url>
     <loc>https://maach-studio.com/en/services</loc>
-    <image:image><image:loc>https://maach-studio.com/images/portrait-yasmin-color.png</image:loc></image:image>
+    <lastmod>2026-11-26</lastmod>
+    <image:image><image:loc>https://maach-studio.com/images/portrait-yasmin-color.webp</image:loc></image:image>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/services" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/services" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/services" />
   </url>
   <url>
     <loc>https://maach-studio.com/en/work</loc>
-    <image:image><image:loc>https://maach-studio.com/images/avyronpro-preview-white.png</image:loc></image:image>
-    <image:image><image:loc>https://maach-studio.com/images/zero-k-movement-brandbook-collage.png</image:loc></image:image>
-    <image:image><image:loc>https://maach-studio.com/images/tones-yoga-brandbook.png</image:loc></image:image>
-    <image:image><image:loc>https://maach-studio.com/images/portrait-yasmin-color.png</image:loc></image:image>
+    <lastmod>2026-11-26</lastmod>
+    <image:image><image:loc>https://maach-studio.com/images/oriel-poster.webp?v=20261220-02</image:loc></image:image>
+    <image:image><image:loc>https://maach-studio.com/images/portrait-yasmin-color.webp</image:loc></image:image>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/work" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/work" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/work" />
   </url>
   <url>
     <loc>https://maach-studio.com/en/contact</loc>
+    <lastmod>2026-11-26</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/contact" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/contact" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/contact" />
   </url>
   <url>
     <loc>https://maach-studio.com/en/writing</loc>
+    <lastmod>2026-11-26</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/writing" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/writing" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/writing" />
   </url>
   <url>
     <loc>https://maach-studio.com/en/impressum</loc>
+    <lastmod>2026-11-26</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/impressum" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/impressum" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/impressum" />
   </url>
   <url>
     <loc>https://maach-studio.com/en/datenschutz</loc>
+    <lastmod>2026-11-26</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/datenschutz" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/datenschutz" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/datenschutz" />
   </url>
   <url>
     <loc>https://maach-studio.com/en/agb</loc>
+    <lastmod>2026-11-26</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/agb" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/agb" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/agb" />
   </url>
   <url>
-    <loc>https://maach-studio.com/en/project1</loc>
-    <image:image><image:loc>https://maach-studio.com/images/zero-k-movement-brandbook-collage.png</image:loc></image:image>
-    <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project1" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project1" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project1" />
-  </url>
-  <url>
     <loc>https://maach-studio.com/en/project2</loc>
+    <lastmod>2026-11-26</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project2" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project2" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project2" />
   </url>
   <url>
-    <loc>https://maach-studio.com/en/project3</loc>
-    <image:image><image:loc>https://maach-studio.com/images/tones-yoga-brandbook.png</image:loc></image:image>
-    <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project3" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project3" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project3" />
-  </url>
-  <url>
     <loc>https://maach-studio.com/en/project4</loc>
+    <lastmod>2026-11-26</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project4" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project4" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project4" />
   </url>
   <url>
+    <loc>https://maach-studio.com/en/project12</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project12" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project12" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project12" />
+  </url>
+  <url>
     <loc>https://maach-studio.com/en/project5</loc>
+    <lastmod>2026-11-26</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project5" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project5" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project5" />
   </url>
   <url>
     <loc>https://maach-studio.com/en/project6</loc>
-    <image:image><image:loc>https://maach-studio.com/images/avyronpro-preview-white.png</image:loc></image:image>
+    <lastmod>2026-12-20</lastmod>
+    <image:image><image:loc>https://maach-studio.com/images/oriel-poster.webp?v=20261220-02</image:loc></image:image>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project6" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project6" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project6" />
   </url>
   <url>
     <loc>https://maach-studio.com/project9</loc>
-    <lastmod>2026-11-23</lastmod>
-    <image:image><image:loc>https://maach-studio.com/images/cloudline-poster.png?v=20261123-01</image:loc></image:image>
+    <lastmod>2026-11-26</lastmod>
+    <image:image><image:loc>https://maach-studio.com/images/cloudline-poster.webp?v=20261123-01</image:loc></image:image>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project9" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project9" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project9" />
   </url>
   <url>
     <loc>https://maach-studio.com/en/project9</loc>
-    <lastmod>2026-11-23</lastmod>
-    <image:image><image:loc>https://maach-studio.com/images/cloudline-poster.png?v=20261123-01</image:loc></image:image>
+    <lastmod>2026-11-26</lastmod>
+    <image:image><image:loc>https://maach-studio.com/images/cloudline-poster.webp?v=20261123-01</image:loc></image:image>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project9" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project9" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project9" />
   </url>
   <url>
+    <loc>https://maach-studio.com/project11</loc>
+    <lastmod>2026-12-20</lastmod>
+    <image:image><image:loc>https://maach-studio.com/images/wabenwerk-poster.webp?v=20261220-01</image:loc></image:image>
+    <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project11" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project11" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project11" />
+  </url>
+  <url>
+    <loc>https://maach-studio.com/project13</loc>
+    <lastmod>2026-12-20</lastmod>
+    <image:image><image:loc>https://maach-studio.com/images/pfeil-toepferei-poster.webp?v=20261220-02</image:loc></image:image>
+    <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project13" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project13" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project13" />
+  </url>
+  <url>
+    <loc>https://maach-studio.com/en/project11</loc>
+    <lastmod>2026-12-20</lastmod>
+    <image:image><image:loc>https://maach-studio.com/images/wabenwerk-poster.webp?v=20261220-01</image:loc></image:image>
+    <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project11" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project11" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project11" />
+  </url>
+  <url>
+    <loc>https://maach-studio.com/en/project13</loc>
+    <lastmod>2026-12-20</lastmod>
+    <image:image><image:loc>https://maach-studio.com/images/pfeil-toepferei-poster.webp?v=20261220-02</image:loc></image:image>
+    <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project13" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project13" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project13" />
+  </url>
+  <url>
     <loc>https://maach-studio.com/project8</loc>
-    <lastmod>2026-11-21</lastmod>
-    <image:image><image:loc>https://maach-studio.com/images/boheme-poster.png?v=20261123-01</image:loc></image:image>
+    <lastmod>2026-11-26</lastmod>
+    <image:image><image:loc>https://maach-studio.com/images/boheme-poster.webp?v=20261123-01</image:loc></image:image>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project8" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project8" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project8" />
   </url>
   <url>
     <loc>https://maach-studio.com/en/project8</loc>
-    <lastmod>2026-11-21</lastmod>
-    <image:image><image:loc>https://maach-studio.com/images/boheme-poster.png?v=20261123-01</image:loc></image:image>
+    <lastmod>2026-11-26</lastmod>
+    <image:image><image:loc>https://maach-studio.com/images/boheme-poster.webp?v=20261123-01</image:loc></image:image>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project8" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project8" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project8" />
   </url>
   <url>
     <loc>https://maach-studio.com/project7</loc>
-    <lastmod>2026-11-11</lastmod>
-    <image:image><image:loc>https://maach-studio.com/images/knack-poster.png?v=20261111-white1</image:loc></image:image>
+    <lastmod>2026-11-26</lastmod>
+    <image:image><image:loc>https://maach-studio.com/images/knack-poster.webp?v=20261111-white1</image:loc></image:image>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project7" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project7" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project7" />
   </url>
   <url>
     <loc>https://maach-studio.com/en/project7</loc>
-    <lastmod>2026-11-11</lastmod>
-    <image:image><image:loc>https://maach-studio.com/images/knack-poster.png?v=20261111-white1</image:loc></image:image>
+    <lastmod>2026-11-26</lastmod>
+    <image:image><image:loc>https://maach-studio.com/images/knack-poster.webp?v=20261111-white1</image:loc></image:image>
     <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project7" />
     <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project7" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project7" />
+  </url>
+  <url>
+    <loc>https://maach-studio.com/project10</loc>
+    <lastmod>2026-11-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project10" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project10" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project10" />
+    <image:image><image:loc>https://maach-studio.com/images/melissa-poster.webp?v=20261127-01</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://maach-studio.com/en/project10</loc>
+    <lastmod>2026-11-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://maach-studio.com/project10" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://maach-studio.com/en/project10" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://maach-studio.com/project10" />
+    <image:image><image:loc>https://maach-studio.com/images/melissa-poster.webp?v=20261127-01</image:loc></image:image>
   </url>
 </urlset>

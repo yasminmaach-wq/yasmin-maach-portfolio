@@ -26,6 +26,10 @@ for (const file of files) {
     return found[0];
   };
   const canonical = `${origin}/${routeFor(file)}`;
+  const favicon = one(tag => tag.rel === 'icon' && tag.type === 'image/png');
+  assert.equal(favicon.href, '/favicon.png', `${file}: stable crawlable brand favicon`);
+  assert.equal(favicon.sizes, '96x96', `${file}: high-resolution search favicon`);
+  assert.equal(one(tag => tag.rel === 'icon' && tag.type === 'image/x-icon').href, '/favicon.ico', `${file}: stable ICO fallback`);
   const title = [...html.matchAll(/<title>([^<]+)<\/title>/g)];
   assert.equal(title.length, 1, `${file}: title`);
   assert(!titles.has(title[0][1]), `${file}: duplicate title`);
@@ -53,6 +57,12 @@ for (const file of files) {
   assert.equal(schemas.length, errorPage ? 0 : 1, `${file}: structured data`);
   if (!errorPage) {
     const graph = schemas[0]['@graph'];
+    if (['index.html', 'work.html', 'services.html', 'en/index.html', 'en/work.html', 'en/services.html'].includes(file)) {
+      const pageEntity = graph.find(item => item['@id'] === `${canonical}#webpage`);
+      assert.equal(pageEntity?.name, title[0][1].replace(/&amp;/g, '&'), `${file}: customer-focused title matches page schema`);
+      assert.equal(pageEntity?.description, description, `${file}: customer-focused description matches page schema`);
+      assert.equal(one(tag => tag.property === 'og:description').content, description, `${file}: sharing description matches search copy`);
+    }
     assert.equal(schemas[0]['@context'], 'https://schema.org');
     assert(graph.some(item => item.url === canonical && item['@id'] === `${canonical}#webpage`), `${file}: page schema`);
     if (/project\d/.test(file)) assert(graph.some(item => item['@type'] === 'CreativeWork'), `${file}: project schema`);
@@ -61,7 +71,7 @@ for (const file of files) {
     assert(Number(studio.logo.width) > 0 && Number(studio.logo.height) > 0, `${file}: logo dimensions`);
     if (/(?:^|\/)services\.html$/.test(file)) {
       const services = graph.filter(item => item['@type'] === 'Service');
-      const expected = file.startsWith('en/') ? 6 : 3;
+      const expected = 3; // UI/UX Design, Web Design, Branding – the same on both languages
       assert.equal(services.length, expected, `${file}: all visible services described`);
       const catalog = graph.find(item => item['@type'] === 'OfferCatalog');
       assert.equal(catalog.numberOfItems, expected, `${file}: service catalog size`);
@@ -85,7 +95,11 @@ for (const file of files) {
       assert.equal(list.numberOfItems, targets.length, `${file}: project count`);
       list.itemListElement.forEach((item, index) => assert.equal(item.position, index + 1, `${file}: project order`));
       const firstCard = html.match(/<article\b[^>]*class="project-item\b[^"]*"[^>]*>[\s\S]*?<\/article>/)?.[0];
-      assert(firstCard?.includes('id="cloudline"'), `${file}: Cloudline Suites is the first project card`);
+      assert(firstCard?.includes('id="pfeil-toepferei"'), `${file}: Pfeil Töpferei is the first project card`);
+      const wabenwerkCard = html.match(/<article\b[^>]*id="wabenwerk"[^>]*>[\s\S]*?<\/article>/)?.[0] || '';
+      assert(wabenwerkCard.includes('project-item--wabenwerk'), `${file}: Wabenwerk card follows`);
+      const cloudlineCard = html.match(/<article\b[^>]*id="cloudline"[^>]*>[\s\S]*?<\/article>/)?.[0] || '';
+      assert(cloudlineCard.includes('project-item--cloudline'), `${file}: Cloudline Suites card follows`);
       const bohemeCard = html.match(/<article\b[^>]*id="boheme"[^>]*>[\s\S]*?<\/article>/)?.[0] || '';
       assert(bohemeCard.includes('project-item--boheme'), `${file}: Bohème card follows`);
       const knackCard = html.match(/<article\b[^>]*id="knack"[^>]*>[\s\S]*?<\/article>/)?.[0] || '';
@@ -94,23 +108,23 @@ for (const file of files) {
       assert(everyPeakCard.includes('project-item--every-peak-app'), `${file}: isolated EveryPeak app preview styles`);
       assert.equal((everyPeakCard.match(/class="project-phone project-phone--/g) || []).length, 2, `${file}: both EveryPeak phones remain present`);
       const rightPhone = everyPeakCard.match(/<span class="project-phone project-phone--right">[\s\S]*?<\/video>/)?.[0] || '';
-      const mapVideoSource = rightPhone.match(/data-src="([^"]+every-peak-map-demo-20261111\.mp4)"/)?.[1];
+      const mapVideoSource = rightPhone.match(/data-src="([^"]+every-peak-map-demo-20261111(?:-c)?\.mp4(?:\?[^"]*)?)"/)?.[1];
       assert(mapVideoSource, `${file}: new EveryPeak map recording in the right phone`);
       await access(path.join(root, new URL(mapVideoSource, canonical).pathname));
-      const mapPoster = rightPhone.match(/poster="([^"]+every-peak-map-demo-20261111\.jpg)"/)?.[1];
+      const mapPoster = rightPhone.match(/poster="([^"]+every-peak-map-demo-20261111\.(?:jpg|webp))"/)?.[1];
       assert(mapPoster, `${file}: clean first-frame poster for the new map recording`);
       await access(path.join(root, new URL(mapPoster, canonical).pathname));
       for (const attribute of ['autoplay', 'muted', 'loop', 'playsinline']) {
         assert(new RegExp(`\\b${attribute}\\b`).test(rightPhone), `${file}: map preview ${attribute}`);
       }
-      assert(everyPeakCard.includes('every-peak-demo-one.mp4'), `${file}: left phone recording remains unchanged`);
+      assert(/every-peak-demo-one(?:-c)?\.mp4/.test(everyPeakCard), `${file}: left phone recording remains unchanged`);
       const everyPeakWebCard = html.match(/<article\b[^>]*id="every-peak-duplicate"[^>]*>[\s\S]*?<\/article>/)?.[0] || '';
       assert(everyPeakWebCard.includes('project-item--every-peak-web'), `${file}: isolated EveryPeak web preview styles`);
-      const whiteLaptopSource = everyPeakWebCard.match(/data-src="([^"]+every-peak-laptop-mockup-white\.mp4)"/)?.[1];
+      const whiteLaptopSource = everyPeakWebCard.match(/data-src="([^"]+every-peak-laptop-mockup-white(?:-c)?\.mp4(?:\?[^"]*)?)"/)?.[1];
       assert(whiteLaptopSource, `${file}: white-background EveryPeak laptop film`);
       await access(path.join(root, new URL(whiteLaptopSource, canonical).pathname));
-      // The film cards (Cloudline Suites first, then Bohème and Knack): silent, lightweight previews.
-      for (const [card, name, film] of [[firstCard, 'Cloudline Suites', 'cloudline'], [bohemeCard, 'Bohème', 'boheme'], [knackCard, 'Knack', 'knack']]) {
+      // The film cards (Wabenwerk first, then Cloudline Suites, Bohème and Knack): silent, lightweight previews.
+      for (const [card, name, film] of [[firstCard, 'Pfeil Töpferei', 'pfeil-toepferei'], [wabenwerkCard, 'Wabenwerk', 'wabenwerk'], [cloudlineCard, 'Cloudline Suites', 'cloudline'], [bohemeCard, 'Bohème', 'boheme'], [knackCard, 'Knack', 'knack']]) {
         assert(card.includes(`<h2>${name}</h2>`) && card.includes('2026'), `${file}: ${name} title and year`);
         const preview = card.match(/<video\b[^>]*>/)?.[0] || '';
         for (const attribute of ['autoplay', 'muted', 'loop', 'playsinline', 'data-reduced-motion-poster']) {
@@ -125,7 +139,7 @@ for (const file of files) {
       }
     }
     // Film project pages: playable video, sound only on request, full aspect ratio, film present.
-    for (const [page, id, film, name] of [['project8', 'boheme-video', 'boheme', 'Bohème'], ['project9', 'cloudline-video', 'cloudline', 'Cloudline Suites']]) {
+    for (const [page, id, film, name] of [['project8', 'boheme-video', 'boheme', 'Bohème'], ['project9', 'cloudline-video', 'cloudline', 'Cloudline Suites'], ['project11', 'wabenwerk-video', 'wabenwerk', 'Wabenwerk'], ['project13', 'pfeil-toepferei-video', 'pfeil-toepferei', 'Pfeil Töpferei']]) {
       if (!new RegExp(`(?:^|/)${page}\\.html$`).test(file)) continue;
       const video = html.match(new RegExp(`<video\\b[^>]*id="${id}"[^>]*>`))?.[0] || '';
       assert(/\bcontrols\b/.test(video) && /\bplaysinline\b/.test(video), `${file}: playable ${name} video`);
@@ -201,6 +215,10 @@ for (const match of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
   }
 }
 const robots = await readFile(path.join(root, 'robots.txt'), 'utf8');
+const faviconBytes = await readFile(path.join(root, 'favicon.png'));
+assert.equal(faviconBytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'Search favicon is a valid PNG');
+assert.equal(faviconBytes.readUInt32BE(16), 96, 'Search favicon width matches HTML dimensions');
+assert.equal(faviconBytes.readUInt32BE(20), 96, 'Search favicon is square');
 assert(robots.includes(`Sitemap: ${origin}/sitemap.xml`), 'Sitemap discovery');
 assert(!/^Disallow:\s*\/\s*$/m.test(robots), 'Crawling must not be blocked');
 const language = await readFile(path.join(root, 'language.js'), 'utf8');

@@ -37,6 +37,11 @@
 
   const align = () => {
     wordmark.style.transform = '';
+    // Measure the lines where they stand in the hero: the scroll morph (hero-morph.js) may
+    // have moved them onto the nav logo – measured like that, the wordmark would be shifted
+    // thousands of pixels away and stay invisible after scrolling back up.
+    const moved = [...lines].map((line) => line.style.transform);
+    lines.forEach((line) => { line.style.transform = ''; });
     const style = getComputedStyle(lines[0]);
     measure.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
     const capHeight = measure.measureText('H').actualBoundingBoxAscent;
@@ -54,6 +59,7 @@
       const maxBaseline = signature.getBoundingClientRect().top - 24;
       if (baseline + shift > maxBaseline) shift = Math.max(minTop - capTop, maxBaseline - baseline);
     }
+    lines.forEach((line, index) => { line.style.transform = moved[index]; });
     wordmark.style.transform = `translateY(${Math.round(shift)}px)`;
   };
 
@@ -101,9 +107,17 @@
   const random = (min, max) => min + Math.random() * (max - min);
 
   const handOver = (layer, animations) => {
-    Promise.all(animations.map((animation) => animation.finished)).then(() => {
+    // Never stuck: if an animation does not finish (a paused or stalled page), the hand-over
+    // happens after 20 s at the latest.
+    const safety = new Promise((resolve) => setTimeout(resolve, 20000));
+    Promise.race([Promise.all(animations.map((animation) => animation.finished)), safety]).then(() => {
+      if (!layer.isConnected) return;
+      // The real letters take over in the same frame, without their colour fade (main.css):
+      // otherwise they would fade in from transparent after the flying ones are gone – a flicker.
+      wordmark.classList.add('is-handing-over');
       finish();
       layer.remove();
+      requestAnimationFrame(() => requestAnimationFrame(() => wordmark.classList.remove('is-handing-over')));
       animations.forEach((animation) => animation.cancel());
       window.dispatchEvent(new Event('resize'));
     });
@@ -462,6 +476,11 @@
   };
 
   const fly = () => {
+    // The head fallback has already shown the heading (the start came too late): no entrance.
+    if (!root.classList.contains('js-entrance')) return finish();
+    // From here on the entrance ends itself: the head fallback must not reveal the real heading
+    // in the middle of it (that showed the big heading behind the still small, flying letters).
+    window.maachEntranceRunning = true;
     const host = wordmark.getBoundingClientRect();
     const layer = document.createElement('div');
     layer.className = 'hero-wordmark__fly';
@@ -484,10 +503,25 @@
         span.style.cssText =
           `left:${box.left - host.left}px;top:${box.top - host.top}px;` +
           `font:${style.fontWeight} ${style.fontSize}/normal ${style.fontFamily};`;
+        span.maachRange = range; // to re-place it if the real font arrives during the flight
         layer.append(span);
         letters.push(span);
       });
     });
+    // The intro may start before the font has loaded (it waits 3 s at most): once it arrives,
+    // the flying letters move to the places of the real letters, so the hand-over does not jump.
+    if (letters.length && document.fonts?.addEventListener) {
+      const replace = () => {
+        if (!layer.isConnected) return document.fonts.removeEventListener('loadingdone', replace);
+        const now = wordmark.getBoundingClientRect();
+        letters.forEach((span) => {
+          const box = span.maachRange.getBoundingClientRect();
+          span.style.left = `${box.left - now.left}px`;
+          span.style.top = `${box.top - now.top}px`;
+        });
+      };
+      document.fonts.addEventListener('loadingdone', replace);
+    }
     wordmark.append(layer);
     wordmark.classList.add('is-entering');
 
@@ -646,11 +680,12 @@
               scale: String(k),
               rotate: `${angle}deg`,
               opacity: Math.min(1, p * 1.15),
-              filter: `blur(${3 * (1 - p)}px)`,
+              // no blur filter: Safari draws a filtered element at its small size and then
+              // enlarges it – the enlarged sphere looked soft on iPhones
             };
           }),
-          { translate: toMiddle(place, centreScale, -25), scale: String(centreScale), rotate: '-25deg', opacity: 1, filter: 'blur(0px)', offset: 0.62, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' },
-          { translate: '0px 0px', scale: '1', rotate: '0deg', opacity: 1, filter: 'blur(0px)' },
+          { translate: toMiddle(place, centreScale, -25), scale: String(centreScale), rotate: '-25deg', opacity: 1, offset: 0.62, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' },
+          { translate: '0px 0px', scale: '1', rotate: '0deg', opacity: 1 },
         ];
       };
       const orbStart = lead + 400; // the O is born quickly out of the light
@@ -722,7 +757,7 @@
         { duration: 1200, delay, easing: SPRING, fill: 'both' },
       ));
       animations.push(orb.animate(
-        [{ opacity: 0, filter: 'blur(16px)' }, { opacity: 1, filter: 'blur(0px)' }],
+        [{ opacity: 0 }, { opacity: 1 }], // no blur filter (it made the enlarged sphere soft in Safari)
         { duration: 700, delay, easing: SOFT, fill: 'both' },
       ));
     }
@@ -772,6 +807,10 @@
 
   // The long intro runs regardless of the battery (on request; the particle count adapts to the
   // frame rate instead). Wait for the font and the height alignment, then start.
-  (document.fonts?.ready || Promise.resolve())
-    .then(() => setTimeout(fly, 150));
+  // A slow font (or one that never comes) must not hold the intro back for long: after 3 s it
+  // starts anyway.
+  Promise.race([
+    document.fonts?.ready || Promise.resolve(),
+    new Promise((resolve) => setTimeout(resolve, 3000)),
+  ]).then(() => setTimeout(fly, 150));
 })();

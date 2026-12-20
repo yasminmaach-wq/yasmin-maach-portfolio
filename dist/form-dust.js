@@ -3,7 +3,7 @@
       and streaming towards the viewer) runs while the message is on its way.
    2. Delivered: the tunnel collapses into one point in the middle of the black screen – a small
       turning sphere – and below it, centred on the page, the thank-you appears
-      ("Danke. Wir bringen's auf den Punkt."). "Neue Nachricht schreiben" (or Esc) closes it.
+      ("Danke. Wir bringen's auf den Punkt."). "Zurück auf die Website" leads to the start page; Esc closes it.
    3. If sending fails, the tunnel simply fades out and the error message shows.
    contact-form.js drives this via window.maachSendTunnel and window.maachThanks.
    With "reduce motion" there is no tunnel; the thank-you view appears at once. */
@@ -210,7 +210,11 @@
       else overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-in' }).finished.then(end);
     };
     const onKey = (event) => { if (event.key === 'Escape') close(); };
-    panel.querySelector('button').addEventListener('click', close);
+    // the button leads back to the website (the start page); Esc still just closes the view
+    panel.querySelector('button').addEventListener('click', () => {
+      if (texts.home) window.location.href = texts.home;
+      else close();
+    });
 
     return {
       // Where the point of the thank-you view sits (the tunnel collapses into it).
