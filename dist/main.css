@@ -9209,9 +9209,9 @@ h1 span:not(.visually-hidden):not(.brand-dot) {
   color: #111;
   font-family: "Coda", system-ui;
   font-weight: 800;
-  font-size: clamp(22px, 2vw, 30px);
+  font-size: clamp(20px, 2vw, 30px);
   line-height: 1.05;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   text-decoration: underline transparent;
   text-decoration-thickness: 2px;
@@ -10101,13 +10101,13 @@ a[x-apple-data-detectors] {
 
 /* Main headlines (the page h1, Coda): a little more air between the letters. */
 body:not(.home-page):not(.project-detail-page) h1 {
-  letter-spacing: 0.06em;
+  letter-spacing: 0.1em;
 }
 
 /* The MAACH.STUDIO logo in the navigation: the same extra air between the letters. */
 .potrait-img-link span,
 .site-nav .potrait-img-link span {
-  letter-spacing: 0.06em;
+  letter-spacing: 0.1em;
 }
 
 /* Projects hero: the hands fade in as their film starts (projects-hands-video.js), instead of
@@ -10351,4 +10351,394 @@ body.home-page > header.row.g-3 {
 .project-detail-page .project-detail-kicker {
   font-weight: 400;
   text-transform: uppercase; /* also on EveryPeak and Intersport, which had normal case */
+}
+
+/* Coda set too tight in places: a little more room between the letters. */
+body .hero-signature .hero-subtitle {
+  letter-spacing: 0.035em;
+}
+
+body .facts-me-number,
+body .facts-me-number span,
+body .facts-me-plus {
+  letter-spacing: 0.01em;
+}
+
+body .service-card-content h3,
+body .skill-column h3 b,
+body .projects-marquee-group > span {
+  letter-spacing: 0.03em;
+}
+
+body .about-hero-facts dd,
+body .about-scroll-link,
+body .process-step h3 {
+  letter-spacing: 0.015em;
+}
+
+/* Home wordmark with a little more room between the letters (2026-12-21). The size shrinks by
+   the same amount the spacing adds, so "MAACH." still fills the box; "STUDIO" gets slightly less
+   spacing so its O still ends flush with the H above (measured on Coda 800). */
+.hero-wordmark .hero-wordmark__line {
+  font-size: 21.77cqw;
+  letter-spacing: 0.05em;
+}
+
+.hero-wordmark .hero-wordmark__line + .hero-wordmark__line {
+  letter-spacing: 0.0295em;
+}
+
+/* More room between the letters in small text (2026-12-21): the "Projekt anfragen" button,
+   the line above the hero subtitle and the vertical greeting on the right. */
+body .site-nav .nav-cta {
+  letter-spacing: 0.08em;
+}
+
+body .hero-signature .hero-signature-meta {
+  letter-spacing: 0.06em;
+}
+
+body header .vertical-message {
+  letter-spacing: 0.12em;
+}
+
+/* Legal pages: the long headlines ("Datenschutz", "Geschäftsbedingungen") ran past the right edge
+   on phones and small tablets; they now scale with the screen there. */
+@media (max-width: 767.98px) {
+  body.legal-page :is(.impressum-content, .agb-content, .datenschutz-content) h1 {
+    font-size: min(49.5px, 9.5vw);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+  body.legal-page :is(.impressum-content, .agb-content, .datenschutz-content) h1 {
+    font-size: min(49.5px, 6vw);
+  }
+}
+
+/* =========================================================================
+   Services page, process list (2026-12-21): big outlined numbers that fill with white as they
+   scroll into view (process-steps.js), the steps side by side with thin vertical lines on wide
+   screens, and as rows (number left, text right) with lines between them on smaller screens.
+   ========================================================================= */
+.process-section > .process-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.process-item {
+  position: relative;
+  min-width: 0;
+  padding: 0 clamp(18px, 2vw, 32px);
+  color: #fff;
+}
+
+.process-item:first-child {
+  padding-left: 0;
+}
+
+/* thin vertical line between the steps, starting below the top of the number */
+.process-item + .process-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(var(--process-num-size) * 0.55);
+  bottom: 0;
+  width: 1px;
+  background: rgb(255 255 255 / 0.3);
+}
+
+.process-item {
+  --process-num-size: clamp(96px, 9vw, 150px);
+}
+
+.process-num {
+  position: relative;
+  display: inline-block;
+  margin-bottom: clamp(18px, 2vw, 30px);
+  font-family: "Coda", system-ui;
+  font-weight: 800;
+  font-size: var(--process-num-size);
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.process-num__outline {
+  display: block;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(255 255 255 / 0.85);
+}
+
+.process-num__fill {
+  position: absolute;
+  inset: 0;
+  color: #fff;
+  -webkit-mask-image: linear-gradient(110deg, #000 42%, transparent 58%);
+  mask-image: linear-gradient(110deg, #000 42%, transparent 58%);
+  -webkit-mask-size: 320% 100%;
+  mask-size: 320% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+  transition: -webkit-mask-position 1.7s cubic-bezier(0.65, 0, 0.35, 1), mask-position 1.7s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+html.process-anim .process-item:not(.is-filled) .process-num__fill {
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+}
+
+.process-item__text h3 {
+  margin: 0 0 14px;
+  color: #fff;
+  font-family: "Coda", system-ui;
+  font-weight: 800;
+  font-size: clamp(22px, 1.8vw, 28px);
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.process-item__text p {
+  margin: 0;
+  max-width: 34ch;
+  color: rgb(255 255 255 / 0.82);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* the text rises in shortly after its number starts to fill */
+html.process-anim .process-item__text {
+  transition: opacity 0.8s ease 0.45s, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.45s;
+}
+
+html.process-anim .process-item:not(.is-filled) .process-item__text {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+/* smaller screens: one row per step, number left, text right, lines between the rows */
+@media (max-width: 1199.98px) {
+  .process-section > .process-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .process-item,
+  .process-item:first-child {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+    align-items: start;
+    column-gap: clamp(20px, 4vw, 48px);
+    padding: clamp(28px, 4vw, 44px) 0;
+    --process-num-size: clamp(64px, 11vw, 120px);
+  }
+
+  .process-item:first-child {
+    padding-top: 0;
+  }
+
+  .process-item + .process-item {
+    border-top: 1px solid rgb(255 255 255 / 0.3);
+  }
+
+  .process-item + .process-item::before {
+    content: none;
+  }
+
+  .process-num {
+    min-width: 2.2ch;
+    margin-bottom: 0;
+  }
+
+  .process-item__text {
+    padding-top: calc(var(--process-num-size) * 0.08);
+  }
+
+  .process-item__text p {
+    max-width: 52ch;
+  }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .process-section > .process-list {
+    flex: 1 1 0;
+    width: auto;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .process-item,
+  .process-item:first-child {
+    --process-num-size: clamp(54px, 17vw, 80px);
+  }
+
+  .process-item__text h3 {
+    font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .process-num__fill,
+  html.process-anim .process-item__text {
+    transition: none;
+  }
+}
+
+/* the list sits in a Bootstrap row: the same side padding as the heading column next to it */
+@media (max-width: 1199.98px) {
+  .process-section > .process-list {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .process-section > .process-list {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+/* Accent serif: Playfair Italic (SIL Open Font License 1.1, self-hosted, latin + latin-ext;
+   variable, wght 300–900). Used sparingly as an accent next to Coda and Manrope. */
+@font-face {
+  font-family: "Maach Serif";
+  font-style: italic;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("fonts/playfair-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Maach Serif";
+  font-style: italic;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("fonts/playfair-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.process-item {
+  --process-num-size: clamp(130px, 13.5vw, 230px);
+}
+
+.process-num {
+  font-family: "Maach Serif", "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums;
+  font-feature-settings: "lnum" 1;
+  line-height: 0.82;
+  letter-spacing: -0.01em;
+  padding-right: 0.06em; /* the italic leans out to the right */
+}
+
+.process-num__outline {
+  -webkit-text-stroke: 0.8px rgb(255 255 255 / 0.9);
+}
+
+@media (max-width: 1199.98px) {
+  .process-item,
+  .process-item:first-child {
+    --process-num-size: clamp(88px, 16vw, 170px);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .process-item,
+  .process-item:first-child {
+    --process-num-size: clamp(72px, 23vw, 110px);
+  }
+}
+
+/* Serif accents (2026-12-21): the last word of the main headlines (the one carrying the light
+   dot), the key phrase of the closing call, the second line of the process heading and the
+   client quotes – in italic serif, in normal case. */
+/* (.brand-dot-word inherits the headline font with !important, so the accent needs it too) */
+body:not(.home-page):not(.project-detail-page) h1 .brand-dot-word {
+  font-family: "Maach Serif", "Times New Roman", serif !important;
+  font-style: italic !important;
+  font-weight: 500 !important;
+  font-size: 1.22em !important;
+  line-height: inherit !important;
+  letter-spacing: 0 !important;
+  text-transform: none;
+}
+
+.serif-accent {
+  font-family: "Maach Serif", "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.12em;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.resume-quote blockquote {
+  font-family: "Maach Serif", "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.15em;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+/* Very narrow phones (under 375 px): the nav logo keeps clear of the "Projekt anfragen" button. */
+@media (max-width: 374.98px) {
+  .potrait-img-link span,
+  .site-nav .potrait-img-link span {
+    letter-spacing: 0.03em;
+  }
+}
+
+/* Buttons (2026-12-21): more room between the letters throughout. */
+body a.button-link {
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+body .project-detail-cta {
+  letter-spacing: 0.12em;
+}
+
+body main form button,
+body main form input[type="submit"] {
+  letter-spacing: 0.06em;
+}
+
+body .service-card summary {
+  letter-spacing: 0.05em;
+}
+
+/* very narrow phones: the nav button stays compact next to the logo */
+@media (max-width: 374.98px) {
+  body .site-nav .nav-cta {
+    letter-spacing: 0.03em;
+  }
+}
+
+/* narrow phones: "Schreib mir" next to the portrait stays on one line inside the column */
+@media (max-width: 399.98px) {
+  body a.button-link {
+    padding-left: 18px;
+    padding-right: 18px;
+    letter-spacing: 0.05em;
+  }
+}
+
+/* the narrowest phones (under 360 px): as before, the button text may take two lines */
+@media (max-width: 359.98px) {
+  body a.button-link {
+    white-space: normal;
+  }
 }
